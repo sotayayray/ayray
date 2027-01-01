@@ -1,0 +1,3006 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Không gian số Ayray – Dân ca Ê Đê</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js cho biểu đồ số liệu -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ayray: {
+              red: '#8B1E1E',
+              crimson: '#9E2A2B',
+              charcoal: '#1A1614',
+              amber: '#E09F3E',
+              gold: '#D4A373',
+              indigo: '#1D3557',
+              teal: '#264653',
+              cream: '#FDF8F2',
+              sand: '#F4EBE0'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Họa tiết thổ cẩm Ê Đê (viền ziczac & hình thoi) */
+    .thocam-border {
+      height: 14px;
+      width: 100%;
+      background-color: #1A1614;
+      background-image:
+        linear-gradient(135deg, #E09F3E 25%, transparent 25%),
+        linear-gradient(225deg, #8B1E1E 25%, transparent 25%),
+        linear-gradient(45deg, #E09F3E 25%, transparent 25%),
+        linear-gradient(315deg, #8B1E1E 25%, #1A1614 25%);
+      background-position: 14px 0, 14px 0, 0 0, 0 0;
+      background-size: 28px 28px;
+      background-repeat: repeat-x;
+    }
+
+    .thocam-diamond-bg {
+      background-color: #8B1E1E;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(224,159,62,0.16) 2px, transparent 3px),
+        linear-gradient(45deg, rgba(26,22,20,0.22) 25%, transparent 25%, transparent 75%, rgba(26,22,20,0.22) 75%),
+        linear-gradient(-45deg, rgba(26,22,20,0.22) 25%, transparent 25%, transparent 75%, rgba(26,22,20,0.22) 75%);
+      background-size: 40px 40px;
+    }
+
+    /* Thanh cuộn tinh gọn */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Hiệu ứng chuyển trang mượt */
+    .page-section {
+      display: none;
+      animation: fadeIn 0.28s ease-out;
+    }
+    .page-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Chế độ ẩn lời luyện hát */
+    .lyric-hidden {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .lyric-hidden.revealed {
+      filter: none;
+    }
+  </style>
+</head>
+<body class="bg-ayray-cream text-ayray-charcoal font-sans antialiased pb-24">
+
+  <!-- Họa tiết thổ cẩm đầu trang -->
+  <div class="thocam-border"></div>
+
+  <!-- HEADER & THANH ĐIỀU HƯỚNG -->
+  <header class="sticky top-0 z-40 bg-ayray-charcoal/95 backdrop-blur-md text-ayray-cream shadow-lg border-b border-ayray-amber/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Logo / Thương hiệu -->
+        <button onclick="navigate('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-ayray-red to-ayray-crimson border border-ayray-amber/60 flex items-center justify-center shadow-inner shrink-0">
+            <!-- Biểu tượng nhà dài Ê Đê tối giản -->
+            <svg class="w-6 h-6 text-ayray-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M2 14L12 5L22 14" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 14V20H19V14" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 20V16H15V20" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 5V3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-serif font-bold text-base sm:text-lg leading-tight text-ayray-amber group-hover:text-white transition" data-i18n="brand_title">
+              Không gian số Ayray
+            </div>
+            <div class="text-[11px] text-ayray-gold/90 tracking-wide" data-i18n="brand_sub">
+              Dân ca Ê Đê • Đắk Lắk
+            </div>
+          </div>
+        </button>
+
+        <!-- Tìm kiếm toàn trang (Desktop) -->
+        <div class="hidden md:flex items-center flex-1 max-w-xs mx-4 relative">
+          <input
+            id="globalSearchInput"
+            type="text"
+            oninput="handleGlobalSearch(this.value)"
+            placeholder="Tìm bài hát, nghệ nhân, tư liệu..."
+            data-i18n-placeholder="search_placeholder"
+            class="w-full bg-white/10 border border-white/20 rounded-full py-1.5 pl-9 pr-4 text-sm text-white placeholder-white/60 focus:outline-none focus:border-ayray-amber"
+          />
+          <svg class="w-4 h-4 text-ayray-amber absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <div id="searchDropdown" class="hidden absolute top-11 left-0 right-0 bg-white text-ayray-charcoal rounded-xl shadow-2xl border border-ayray-gold/30 max-h-80 overflow-y-auto z-50"></div>
+        </div>
+
+        <!-- Công cụ: Ngôn ngữ, QR, Mobile Menu -->
+        <div class="flex items-center gap-2">
+          <!-- Nút chuyển ngôn ngữ Việt / Ê Đê / Anh -->
+          <div class="flex items-center bg-black/40 rounded-full p-0.5 border border-white/15 text-xs font-semibold">
+            <button onclick="setLanguage('vi')" id="lang-vi" class="px-2.5 py-1 rounded-full bg-ayray-amber text-ayray-charcoal transition">VI</button>
+            <button onclick="setLanguage('ede')" id="lang-ede" class="px-2.5 py-1 rounded-full text-white/80 hover:text-white transition">ÊĐ</button>
+            <button onclick="setLanguage('en')" id="lang-en" class="px-2.5 py-1 rounded-full text-white/80 hover:text-white transition">EN</button>
+          </div>
+
+          <!-- Nút mã QR -->
+          <button onclick="openQrModal('Không gian số Ayray – Dân ca Ê Đê', window.location.href)" title="Mã QR chia sẻ" class="p-2 rounded-full bg-white/10 hover:bg-ayray-amber hover:text-ayray-charcoal transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>
+            </svg>
+          </button>
+
+          <!-- Nút mở menu trên mobile -->
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition" aria-label="Mở menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thanh điều hướng Desktop (cuộn ngang nếu hẹp) -->
+      <nav id="desktopNav" class="hidden lg:flex items-center gap-1 py-2 overflow-x-auto no-scrollbar border-t border-white/10 text-xs font-medium">
+        <!-- Render động từ JS -->
+      </nav>
+    </div>
+
+    <!-- Menu Mobile Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-ayray-charcoal border-t border-white/10 px-4 py-3 space-y-3">
+      <div class="relative">
+        <input
+          type="text"
+          oninput="handleGlobalSearch(this.value)"
+          placeholder="Tìm bài hát, nghệ nhân, tư liệu..."
+          class="w-full bg-white/10 border border-white/20 rounded-full py-2 pl-9 pr-4 text-sm text-white placeholder-white/60 focus:outline-none focus:border-ayray-amber"
+        />
+        <svg class="w-4 h-4 text-ayray-amber absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+      </div>
+      <div id="mobileNavLinks" class="grid grid-cols-2 gap-1.5 text-sm"></div>
+    </div>
+  </header>
+
+  <!-- Banner thông báo ngôn ngữ Ê Đê -->
+  <div id="edeNoticeBanner" class="hidden bg-ayray-indigo text-ayray-cream text-xs sm:text-sm py-2 px-4 text-center border-b border-ayray-amber/40">
+    <span class="font-semibold text-ayray-amber">Lưu ý đạo đức số:</span>
+    Các nội dung chuyên sâu bằng tiếng Ê Đê là bản mẫu phục vụ trình diễn giao diện và <strong>đang chờ nghệ nhân Ê Đê xác nhận chính tả</strong> trước khi công bố chính thức.
+  </div>
+
+  <!-- NỘI DUNG CHÍNH (SPA) -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- 1. TRANG CHỦ -->
+    <section id="page-home" class="page-section active space-y-10">
+      <!-- Banner lớn -->
+      <div class="relative rounded-3xl overflow-hidden shadow-2xl thocam-diamond-bg text-white">
+        <div class="grid lg:grid-cols-12 gap-6 items-center p-6 sm:p-10 lg:p-12">
+          <div class="lg:col-span-7 space-y-5 relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/30 border border-ayray-amber/50 text-xs font-medium text-ayray-amber">
+              <span class="w-2 h-2 rounded-full bg-ayray-amber animate-pulse"></span>
+              <span data-i18n="hero_badge">Dự án KHKT 2026–2027 • THPT Cao Bá Quát, Đắk Lắk</span>
+            </div>
+            <h1 class="font-serif text-3xl sm:text-5xl font-bold leading-tight">
+              <span data-i18n="hero_title_1">Bảo tồn sống làn điệu</span>
+              <span class="text-ayray-amber italic">Ayray (Ei rei)</span>
+              <span data-i18n="hero_title_2">của người Ê Đê</span>
+            </h1>
+            <p class="text-ayray-cream/90 text-sm sm:text-base max-w-2xl leading-relaxed" data-i18n="hero_desc">
+              Không gian lưu trữ, học tập song ngữ và truyền dạy có đồng thuận. Kết nối tri thức nghệ nhân buôn làng với thế hệ trẻ qua công nghệ số và giáo dục trải nghiệm.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="navigate('library')" class="px-5 py-3 rounded-xl bg-ayray-amber hover:bg-amber-400 text-ayray-charcoal font-bold text-sm shadow-lg transition flex items-center gap-2">
+                <span>▶</span> <span data-i18n="btn_explore_lib">Khám phá Thư viện</span>
+              </button>
+              <button onclick="navigate('classroom')" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-semibold text-sm transition" data-i18n="btn_goto_class">
+                Vào Lớp học 45 phút
+              </button>
+              <button onclick="navigate('stats')" class="px-5 py-3 rounded-xl bg-ayray-indigo/90 hover:bg-ayray-indigo text-white font-semibold text-sm border border-ayray-gold/30 transition" data-i18n="btn_goto_stats">
+                Xem Số liệu minh bạch
+              </button>
+            </div>
+          </div>
+
+          <!-- Thẻ trình phát tiêu biểu: Či ri rea -->
+          <div class="lg:col-span-5">
+            <div class="bg-ayray-charcoal/90 backdrop-blur-md border border-ayray-amber/40 rounded-2xl p-5 shadow-2xl space-y-4">
+              <div class="flex items-center justify-between text-xs text-ayray-gold">
+                <span class="uppercase tracking-wider font-semibold" data-i18n="featured_track">Bài hát Ayray tiêu biểu</span>
+                <span class="px-2 py-0.5 rounded bg-ayray-red/80 text-white">Dân ca giao duyên</span>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-ayray-amber to-ayray-red flex items-center justify-center shrink-0 shadow-lg">
+                  <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="font-serif text-xl font-bold text-white">Či ri rea</h3>
+                  <p class="text-xs text-ayray-cream/75">Dân ca Ê Đê • Làn điệu Ayray</p>
+                  <p class="text-[11px] text-ayray-amber mt-1 italic">"Či ri rea buôn dea buôn prong..."</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 pt-1">
+                <button onclick="playTrackById('ci-ri-rea')" class="flex-1 py-2.5 px-4 rounded-xl bg-ayray-amber hover:bg-amber-400 text-ayray-charcoal font-bold text-sm transition flex items-center justify-center gap-2">
+                  <span>▶</span> <span>Nghe bản mẫu (Ngũ cung)</span>
+                </button>
+                <button onclick="openSongModal('ci-ri-rea')" class="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition">
+                  Lời song ngữ
+                </button>
+              </div>
+              <div class="text-[11px] text-white/60 border-t border-white/10 pt-2 flex justify-between">
+                <span>Dữ liệu mẫu trình diễn</span>
+                <span class="text-emerald-400">✓ Chờ nghệ nhân xác nhận</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="thocam-border opacity-90"></div>
+      </div>
+
+      <!-- Số liệu nổi bật (Tóm tắt nhanh) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 hover:shadow-md transition">
+          <div class="text-xs font-semibold text-ayray-red uppercase tracking-wide">Toàn tỉnh Đắk Lắk*</div>
+          <div class="text-3xl font-extrabold text-ayray-charcoal mt-1">3.749</div>
+          <div class="text-xs text-gray-600 mt-1">Nghệ nhân các loại hình di sản (Báo Đắk Lắk, 3/2026)</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 hover:shadow-md transition">
+          <div class="text-xs font-semibold text-ayray-indigo uppercase tracking-wide">CLB Ayray • THPT CBQ</div>
+          <div class="text-3xl font-extrabold text-ayray-indigo mt-1">2,2 → 6,6</div>
+          <div class="text-xs text-gray-600 mt-1">Điểm kỹ năng TB 20 HS sau 16 tuần (+4,4 điểm)</div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 hover:shadow-md transition">
+          <div class="text-xs font-semibold text-ayray-teal uppercase tracking-wide">Chuyên cần thực nghiệm</div>
+          <div class="text-3xl font-extrabold text-ayray-teal mt-1">96,9%</div>
+          <div class="text-xs text-gray-600 mt-1">310/320 lượt tham dự của 20 thành viên CLB</div>
+        </div>
+        <div class="bg-ayray-charcoal text-white rounded-2xl p-5 shadow-sm border border-ayray-amber/40">
+          <div class="text-xs font-semibold text-ayray-amber uppercase tracking-wide">Lượt truy cập mẫu</div>
+          <div id="homeVisitCounter" class="text-3xl font-extrabold text-white mt-1">1</div>
+          <div class="text-xs text-white/70 mt-1">Lưu cục bộ trên trình duyệt này</div>
+        </div>
+      </div>
+
+      <!-- Khối Tin mới & Lối tắt -->
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-ayray-gold/25">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-serif text-xl font-bold text-ayray-charcoal">Tin mới & Sự kiện</h2>
+            <button onclick="navigate('news')" class="text-xs font-semibold text-ayray-red hover:underline">Xem tất cả →</button>
+          </div>
+          <div id="homeNewsList" class="space-y-4"></div>
+        </div>
+
+        <div class="bg-ayray-charcoal text-white rounded-2xl p-6 shadow-sm border border-ayray-amber/30 flex flex-col justify-between space-y-4">
+          <div>
+            <h3 class="font-serif text-lg font-bold text-ayray-amber">Quản trị nhanh</h3>
+            <p class="text-xs text-white/75 mt-1">Thêm/xóa bài hát mẫu, cập nhật số liệu Ayray hoặc xuất dữ liệu CSV/JSON.</p>
+          </div>
+          <button onclick="navigate('admin')" class="w-full py-2.5 rounded-xl bg-ayray-amber hover:bg-amber-400 text-ayray-charcoal font-bold text-sm transition">
+            Mở Cổng Quản trị
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GIỚI THIỆU -->
+    <section id="page-about" class="page-section space-y-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-ayray-gold/30">
+        <h2 class="font-serif text-3xl font-bold text-ayray-red mb-3">Giới thiệu Dự án</h2>
+        <p class="text-gray-700 leading-relaxed max-w-4xl">
+          <strong>"Bảo tồn và phát huy giá trị làn điệu Ayray của người Ê Đê thông qua ứng dụng công nghệ số và giáo dục trải nghiệm"</strong> là dự án nghiên cứu khoa học kỹ thuật (lĩnh vực Khoa học xã hội và hành vi) do Câu lạc bộ Ayray, Trường THPT Cao Bá Quát, tỉnh Đắk Lắk thực hiện trong năm 2026.
+        </p>
+
+        <div class="grid md:grid-cols-3 gap-5 mt-8">
+          <div class="p-5 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/30 space-y-3">
+            <div id="aboutImgGoal"></div>
+            <div class="text-ayray-red font-bold text-sm uppercase">Mục tiêu dự án</div>
+            <p class="text-sm text-gray-700">Xây dựng mô hình bảo tồn sống, kết hợp số hóa có đồng thuận, giáo dục trải nghiệm và truyền dạy trực tiếp của nghệ nhân buôn làng cho thế hệ trẻ.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/30 space-y-3">
+            <div id="aboutImgUnit"></div>
+            <div class="text-ayray-indigo font-bold text-sm uppercase">Đơn vị thực hiện</div>
+            <p class="text-sm text-gray-700">Câu lạc bộ Ayray – Trường THPT Cao Bá Quát, tỉnh Đắk Lắk. Phối hợp khảo sát cùng các nghệ nhân tại 7 buôn làng Ê Đê.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/30 space-y-3">
+            <div id="aboutImgAchievement"></div>
+            <div class="text-ayray-amber font-bold text-sm uppercase">Thành tích nổi bật</div>
+            <p class="text-sm text-gray-700"><strong>Giải Ba</strong> Hội thi "Giai điệu tuổi hồng" tỉnh Đắk Lắk năm 2026 (theo Quyết định số 1666/QĐ-SGDĐT ngày 16/11/2026).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mô hình cổng thông tin 3 tầng -->
+      <div class="bg-ayray-charcoal text-white rounded-3xl p-6 sm:p-8 shadow-xl">
+        <h3 class="font-serif text-2xl font-bold text-ayray-amber mb-6">Kiến trúc Đạo đức số – Mô hình 3 Tầng</h3>
+        <div class="grid md:grid-cols-3 gap-5">
+          <div class="p-5 rounded-2xl bg-white/5 border border-ayray-red/60">
+            <span class="px-2.5 py-0.5 rounded bg-ayray-red text-xs font-bold">TẦNG 1</span>
+            <h4 class="font-bold text-lg mt-3 mb-2">Công khai & Quảng bá</h4>
+            <p class="text-sm text-white/75">Giới thiệu di sản, lan tỏa bài hát đã được cấp phép, kết nối cộng đồng buôn làng và trường học.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white/5 border border-ayray-teal">
+            <span class="px-2.5 py-0.5 rounded bg-ayray-teal text-xs font-bold">TẦNG 2</span>
+            <h4 class="font-bold text-lg mt-3 mb-2">Học thuật & Lưu trữ</h4>
+            <p class="text-sm text-white/75">Không gian học tập CLB số (LMS), kho tư liệu chuẩn siêu dữ liệu tối thiểu tách biệt trường xác nhận và trường đồng ý.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-white/5 border border-ayray-amber">
+            <span class="px-2.5 py-0.5 rounded bg-ayray-amber text-ayray-charcoal text-xs font-bold">TẦNG 3</span>
+            <h4 class="font-bold text-lg mt-3 mb-2">Quản trị & Đạo đức</h4>
+            <p class="text-sm text-white/75">Nghệ nhân là điểm xác thực cuối cùng. Tuân thủ Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. AYRAY LÀ GÌ -->
+    <section id="page-what" class="page-section space-y-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-ayray-gold/30 space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ayray-red">Tri thức dân gian</span>
+          <h2 class="font-serif text-3xl font-bold text-ayray-charcoal mt-1">Ayray (Ei rei) là gì?</h2>
+        </div>
+        <p class="text-gray-700 leading-relaxed">
+          <strong>Ayray</strong> (còn gọi là <em>Ei rei</em>) là làn điệu dân ca cổ truyền khẩu của người Ê Đê ở Đắk Lắk. Đặc trưng bởi tiết tấu tự do, nhiều tiếng đệm, ngân và luyến láy linh hoạt theo cấu trúc <strong>hỏi – đáp giữa nam và nữ</strong>.
+        </p>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border-l-4 border-ayray-red">
+            <h4 class="font-bold text-ayray-red">Giao duyên & Đối đáp</h4>
+            <p class="text-sm text-gray-700 mt-1">Hát ứng đáp vui tươi, tình tứ trên nương rẫy, bến nước hoặc trong đêm hội (tiêu biểu: <em>Či ri rea</em>, <em>Buôn Dur Kmăn</em>).</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border-l-4 border-ayray-indigo">
+            <h4 class="font-bold text-ayray-indigo">Tự sự & Hát kể</h4>
+            <p class="text-sm text-gray-700 mt-1">Tâm tình sâu lắng sẻ chia buồn vui trong sinh hoạt cộng đồng, lễ mừng nhà mới, lễ cưới hỏi.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border-l-4 border-ayray-amber">
+            <h4 class="font-bold text-amber-800">Hát ru con</h4>
+            <p class="text-sm text-gray-700 mt-1">Giai điệu êm dịu do phụ nữ và người lớn tuổi hát trong sinh hoạt gia đình bên nhà dài.</p>
+          </div>
+        </div>
+        <div id="sectionImg-what" class="empty:hidden"></div>
+
+        <!-- Bảng phân biệt Ayray với các thể loại khác -->
+        <div class="pt-4">
+          <h3 class="font-serif text-xl font-bold mb-3">Phân biệt Ayray với Kưt, Klei Khan, Klei Duê</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse rounded-xl overflow-hidden shadow-sm">
+              <thead class="bg-ayray-charcoal text-ayray-amber">
+                <tr>
+                  <th class="p-3.5">Thể loại</th>
+                  <th class="p-3.5">Đặc điểm âm nhạc & Lời ca</th>
+                  <th class="p-3.5">Bối cảnh diễn xướng</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 bg-white">
+                <tr>
+                  <td class="p-3.5 font-bold text-ayray-red">Ayray (Ei rei)</td>
+                  <td class="p-3.5">Hát đối đáp tự do, nhiều tiếng đệm, luyến láy, ngũ cung mềm mại.</td>
+                  <td class="p-3.5">Giao duyên, ru con, nương rẫy, mừng nhà mới, cưới hỏi.</td>
+                </tr>
+                <tr class="bg-ayray-cream/50">
+                  <td class="p-3.5 font-bold text-ayray-indigo">Kưt</td>
+                  <td class="p-3.5">Hát kể gia phả, lịch sử, trầm hùng, ngân dài mang tính nghi lễ.</td>
+                  <td class="p-3.5">Lễ bỏ mả, lễ cúng thần linh, tang ma trang nghiêm.</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 font-bold text-ayray-teal">Klei Khan</td>
+                  <td class="p-3.5">Hát kể sử thi (như sử thi Đam San), giọng đọc ngâm dài hàng giờ.</td>
+                  <td class="p-3.5">Đêm bên bếp lửa nhà dài cho cả buôn làng quây quần nghe.</td>
+                </tr>
+                <tr class="bg-ayray-cream/50">
+                  <td class="p-3.5 font-bold text-amber-800">Klei Duê</td>
+                  <td class="p-3.5">Lời nói vần (tục ngữ, luật tục) có nhịp điệu, vần điệu chặt chẽ.</td>
+                  <td class="p-3.5">Xử án phong tục, răn dạy con cháu, chúc tụng trong lễ hội.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Biến đổi vs Mai một -->
+        <div class="grid md:grid-cols-2 gap-4 pt-2">
+          <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <h4 class="font-bold text-emerald-900">Biến đổi (Đời sống bình thường)</h4>
+            <p class="text-sm text-emerald-800 mt-1">Là đặc tính tự nhiên của dân ca truyền miệng: mỗi nghệ nhân có thể thay đổi lời và luyến láy theo hoàn cảnh, tạo nên các dị bản phong phú.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200">
+            <h4 class="font-bold text-rose-900">Mai một (Nguy cơ mất di sản)</h4>
+            <p class="text-sm text-rose-800 mt-1">Xảy ra khi thế hệ trẻ không còn hiểu lời cổ ngữ, không còn ai hát hoặc chỉ tiếp cận thụ động qua bản phối cắt ghép thiếu ngữ cảnh.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. NHẠC CỤ -->
+    <section id="page-instruments" class="page-section space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ayray-red">Âm thanh đại ngàn</span>
+          <h2 class="font-serif text-3xl font-bold text-ayray-charcoal">Nhạc cụ truyền thống đệm cho Ayray</h2>
+        </div>
+        <span class="text-xs text-gray-500">Âm thanh mẫu mô phỏng bằng Web Audio API</span>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <!-- Đing năm -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-ayray-gold/30 flex flex-col justify-between space-y-4">
+          <div id="instImg-dingnam" class="h-40 rounded-xl bg-ayray-sand flex items-center justify-center p-4 overflow-hidden">
+            <svg class="w-40 h-32" viewBox="0 0 180 120">
+              <ellipse cx="55" cy="70" rx="34" ry="26" fill="#8B1E1E" stroke="#1A1614" stroke-width="2"/>
+              <path d="M22 70 C10 60, 8 40, 20 35" fill="none" stroke="#8B1E1E" stroke-width="8" stroke-linecap="round"/>
+              <g stroke="#D4A373" stroke-width="6" stroke-linecap="round">
+                <line x1="70" y1="62" x2="165" y2="28"/>
+                <line x1="75" y1="68" x2="160" y2="42"/>
+                <line x1="78" y1="74" x2="152" y2="56"/>
+                <line x1="78" y1="80" x2="140" y2="70"/>
+                <line x1="74" y1="85" x2="128" y2="82"/>
+                <line x1="68" y1="90" x2="115" y2="92"/>
+              </g>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-serif text-xl font-bold text-ayray-charcoal">Đing năm (Khèn bầu)</h3>
+            <p class="text-sm text-gray-600 mt-1">Gồm bầu khô và 6 ống nứa xếp thành hai hàng. Âm sắc trầm ấm, da diết, là nhạc cụ đệm linh hồn của làn điệu Ayray.</p>
+          </div>
+          <button onclick="playInstrumentSample('dingnam')" class="w-full py-2.5 rounded-xl bg-ayray-indigo hover:bg-blue-900 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+            <span>🔊</span> Nghe âm mẫu Đing năm
+          </button>
+        </div>
+
+        <!-- Ching kram -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-ayray-gold/30 flex flex-col justify-between space-y-4">
+          <div id="instImg-chingkram" class="h-40 rounded-xl bg-ayray-sand flex items-center justify-center p-4 overflow-hidden">
+            <svg class="w-40 h-32" viewBox="0 0 180 120">
+              <g stroke="#264653" stroke-width="10" stroke-linecap="round">
+                <line x1="30" y1="30" x2="150" y2="30"/>
+                <line x1="38" y1="50" x2="142" y2="50"/>
+                <line x1="46" y1="70" x2="134" y2="70"/>
+                <line x1="54" y1="90" x2="126" y2="90"/>
+              </g>
+              <g stroke="#E09F3E" stroke-width="2">
+                <line x1="60" y1="22" x2="60" y2="98"/>
+                <line x1="120" y1="22" x2="120" y2="98"/>
+              </g>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-serif text-xl font-bold text-ayray-charcoal">Ching kram (Chiêng tre)</h3>
+            <p class="text-sm text-gray-600 mt-1">Chế tác từ ống tre/nứa già, phát ra âm thanh rộn ràng mô phỏng tiếng cồng chiêng, thường dùng trong lễ hội và hát đối đáp.</p>
+          </div>
+          <button onclick="playInstrumentSample('chingkram')" class="w-full py-2.5 rounded-xl bg-ayray-teal hover:bg-teal-900 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+            <span>🔊</span> Nghe âm mẫu Ching kram
+          </button>
+        </div>
+
+        <!-- Đing tút -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-ayray-gold/30 flex flex-col justify-between space-y-4">
+          <div id="instImg-dingtut" class="h-40 rounded-xl bg-ayray-sand flex items-center justify-center p-4 overflow-hidden">
+            <svg class="w-40 h-32" viewBox="0 0 180 120">
+              <g stroke="#D4A373" stroke-width="11" stroke-linecap="round">
+                <line x1="45" y1="18" x2="45" y2="102"/>
+                <line x1="70" y1="28" x2="70" y2="102"/>
+                <line x1="95" y1="38" x2="95" y2="102"/>
+                <line x1="120" y1="48" x2="120" y2="102"/>
+                <line x1="145" y1="58" x2="145" y2="102"/>
+              </g>
+              <line x1="30" y1="102" x2="160" y2="102" stroke="#1A1614" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-serif text-xl font-bold text-ayray-charcoal">Đing tút (Ống vỗ)</h3>
+            <p class="text-sm text-gray-600 mt-1">Các ống nứa có độ dài ngắn khác nhau, vỗ bằng tay tạo tiết tấu trầm bổng, rộn rã đệm cho những điệu hát vui tươi.</p>
+          </div>
+          <button onclick="playInstrumentSample('dingtut')" class="w-full py-2.5 rounded-xl bg-ayray-red hover:bg-red-900 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+            <span>🔊</span> Nghe âm mẫu Đing tút
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. THƯ VIỆN ÂM THANH / VIDEO -->
+    <section id="page-library" class="page-section space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ayray-red">Kho tư liệu số (Dữ liệu mẫu)</span>
+          <h2 class="font-serif text-3xl font-bold text-ayray-charcoal">Thư viện Ayray & Sổ tay bài hát</h2>
+        </div>
+        <div class="text-xs text-gray-500 bg-white px-3 py-1.5 rounded-full border border-ayray-gold/30">
+          Gồm 3 dân ca gốc & 9 ca khúc phát triển từ Sổ tay dự án
+        </div>
+      </div>
+
+      <!-- Bộ lọc -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-ayray-gold/30 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <select id="filterTheme" onchange="renderLibrary()" class="border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-ayray-red">
+          <option value="all">Tất cả chủ đề</option>
+          <option value="Dân ca gốc">Dân ca Ayray gốc</option>
+          <option value="Ca khúc">Ca khúc chất liệu Ayray</option>
+        </select>
+        <select id="filterArtisan" onchange="renderLibrary()" class="border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-ayray-red">
+          <option value="all">Tất cả nghệ nhân / tác giả</option>
+        </select>
+        <select id="filterLocation" onchange="renderLibrary()" class="border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-ayray-red">
+          <option value="all">Tất cả địa phương</option>
+        </select>
+        <select id="filterYear" onchange="renderLibrary()" class="border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-ayray-red">
+          <option value="all">Tất cả năm ghi nhận</option>
+        </select>
+      </div>
+
+      <!-- Lưới bài hát -->
+      <div id="libraryGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- 6. NGHỆ NHÂN -->
+    <section id="page-artisans" class="page-section space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-ayray-red">Người giữ lửa di sản</span>
+        <h2 class="font-serif text-3xl font-bold text-ayray-charcoal">Hồ sơ Nghệ nhân Ê Đê</h2>
+      </div>
+      <div id="sectionImg-artisans" class="empty:hidden"></div>
+      <div id="artisansGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- 7. BẢN ĐỒ SỐ -->
+    <section id="page-map" class="page-section space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-ayray-red">Không gian văn hóa</span>
+        <h2 class="font-serif text-3xl font-bold text-ayray-charcoal">Bản đồ số buôn làng & CLB dân ca</h2>
+        <p class="text-sm text-gray-600 mt-1">Chạm vào từng điểm buôn làng trên bản đồ minh họa hoặc danh sách bên cạnh để xem thông tin khảo sát.</p>
+      </div>
+      <div id="sectionImg-map" class="empty:hidden"></div>
+
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-ayray-charcoal rounded-3xl p-6 text-white shadow-lg relative overflow-hidden">
+          <div class="text-xs text-ayray-amber font-semibold mb-3 uppercase tracking-wider">Sơ đồ tương tác 7 buôn làng khảo sát (Đắk Lắk)</div>
+          <svg viewBox="0 0 600 380" class="w-full h-auto rounded-2xl bg-[#26201D] border border-white/10">
+            <!-- Đường địa hình gợi ý -->
+            <path d="M50 280 Q 180 180 300 220 T 550 120" fill="none" stroke="#1D3557" stroke-width="18" stroke-linecap="round" opacity="0.5"/>
+            <path d="M120 60 Q 250 150 420 90" fill="none" stroke="#D4A373" stroke-width="2" stroke-dasharray="6 6" opacity="0.4"/>
+            <g id="mapPins"></g>
+          </svg>
+        </div>
+        <div class="lg:col-span-5 space-y-3">
+          <div id="mapDetailCard" class="bg-white rounded-2xl p-5 shadow-sm border-2 border-ayray-amber">
+            <div class="text-xs font-bold text-ayray-red uppercase">Điểm đang chọn</div>
+            <h3 id="mapDetailName" class="font-serif text-2xl font-bold mt-1">Buôn Ako Dhông</h3>
+            <p id="mapDetailDesc" class="text-sm text-gray-600 mt-2"></p>
+            <div id="mapDetailMeta" class="mt-3 text-xs font-medium text-ayray-indigo"></div>
+          </div>
+          <div id="mapVillageList" class="bg-white rounded-2xl p-3 shadow-sm border border-ayray-gold/30 max-h-64 overflow-y-auto space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. LỚP HỌC -->
+    <section id="page-classroom" class="page-section space-y-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-ayray-gold/30 space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ayray-red">Giáo dục trải nghiệm</span>
+          <h2 class="font-serif text-3xl font-bold text-ayray-charcoal">Bài học Ayray: 4 bước trong 45 phút</h2>
+        </div>
+        <div id="sectionImg-classroom" class="empty:hidden"></div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/40">
+            <span class="px-2 py-0.5 rounded bg-ayray-red text-white text-xs font-bold">Bước 1 • 10 phút</span>
+            <h4 class="font-bold mt-2">Nghe & Cảm nhận</h4>
+            <p class="text-xs text-gray-700 mt-1">Nghe bài <em>Či ri rea</em> lần đầu để cảm nhận; lần hai ghi chú những đoạn ngân dài, luyến láy.</p>
+            <button onclick="playTrackById('ci-ri-rea')" class="mt-3 text-xs font-bold text-ayray-red hover:underline">▶ Nghe Či ri rea</button>
+          </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/40">
+            <span class="px-2 py-0.5 rounded bg-ayray-indigo text-white text-xs font-bold">Bước 2 • 10 phút</span>
+            <h4 class="font-bold mt-2">So sánh & Phân loại</h4>
+            <p class="text-xs text-gray-700 mt-1">Theo bạn, <em>Či ri rea</em> là dân ca Ayray gốc hay ca khúc tân nhạc?</p>
+            <div class="flex gap-2 mt-3">
+              <button onclick="checkQuizAnswer('Dân ca')" class="flex-1 py-1.5 rounded-lg bg-white border border-ayray-indigo text-ayray-indigo text-xs font-bold hover:bg-ayray-indigo hover:text-white transition">Dân ca</button>
+              <button onclick="checkQuizAnswer('Ca khúc')" class="flex-1 py-1.5 rounded-lg bg-white border border-ayray-indigo text-ayray-indigo text-xs font-bold hover:bg-ayray-indigo hover:text-white transition">Ca khúc</button>
+            </div>
+            <div id="quizFeedback" class="text-[11px] font-semibold mt-1.5"></div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/40">
+            <span class="px-2 py-0.5 rounded bg-ayray-teal text-white text-xs font-bold">Bước 3 • 15 phút</span>
+            <h4 class="font-bold mt-2">Luyện hát song ngữ</h4>
+            <p class="text-xs text-gray-700 mt-1">Đọc lời theo cặp Ê Đê – Việt, ẩn từng ngôn ngữ để tự nhớ lại.</p>
+            <button onclick="openSongModal('ci-ri-rea')" class="mt-3 text-xs font-bold text-ayray-teal hover:underline">Mở bảng luyện hát →</button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/40">
+            <span class="px-2 py-0.5 rounded bg-ayray-amber text-ayray-charcoal text-xs font-bold">Bước 4 • 10 phút</span>
+            <h4 class="font-bold mt-2">Trình bày & Phản hồi</h4>
+            <p class="text-xs text-gray-700 mt-1">Hát đối đáp theo cặp và ghi nhật ký buổi học (mã ẩn danh HS01...).</p>
+          </div>
+        </div>
+
+        <!-- Đăng ký tham gia CLB (ẩn danh) -->
+        <form onsubmit="handleClassRegister(event)" class="bg-ayray-cream rounded-2xl p-5 border border-ayray-gold/30 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+          <div class="flex-1">
+            <label for="regCode" class="block text-xs font-bold text-ayray-charcoal mb-1">Đăng ký buổi truyền dạy (chỉ nhập mã ẩn danh, không nhập họ tên)</label>
+            <input id="regCode" type="text" required placeholder="Ví dụ: HS01" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-ayray-red" />
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-ayray-red hover:bg-red-900 text-white font-bold text-sm transition">Đăng ký</button>
+          <div id="regMsg" class="text-xs font-semibold text-emerald-700"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 9. NGHIÊN CỨU & TƯ LIỆU -->
+    <section id="page-research" class="page-section space-y-8">
+      <!-- Header -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-ayray-gold/30 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-ayray-red">Học thuật & Lưu trữ • KHKT 2026–2027</span>
+          <span class="px-3 py-1 rounded-full bg-ayray-sand text-ayray-charcoal text-xs font-semibold">Lĩnh vực: Khoa học xã hội và hành vi</span>
+        </div>
+        <h2 class="font-serif text-3xl font-bold text-ayray-charcoal">Nghiên cứu & Tư liệu số hóa</h2>
+        <p class="text-sm text-gray-700 leading-relaxed max-w-4xl">
+          Tổng hợp kết quả nghiên cứu khoa học của dự án <strong>“Bảo tồn và phát huy giá trị làn điệu Ayray của người Ê Đê thông qua ứng dụng công nghệ số và giáo dục trải nghiệm”</strong> (thực hiện từ 01/2026 – 12/2026 tại Trường THPT Cao Bá Quát, THPT Chu Văn An, THPT Buôn Ma Thuột và 7 buôn làng Ê Đê tỉnh Đắk Lắk).
+        </p>
+        <div id="sectionImg-research" class="empty:hidden"></div>
+
+        <!-- 3 thẻ tư liệu gốc -->
+        <div class="grid md:grid-cols-3 gap-4 pt-2">
+          <div class="p-5 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/30 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase text-ayray-red">Tài liệu 01</div>
+            <h4 class="font-bold text-ayray-charcoal">Báo cáo dự án KHKT 2026–2027</h4>
+            <p class="text-xs text-gray-700">Thiết kế nghiên cứu hỗn hợp gồm khảo sát 600 học sinh, phỏng vấn 5 nghệ nhân, 10 giáo viên, 10 phụ huynh và thực nghiệm sư phạm 16 tuần.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/30 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase text-ayray-indigo">Tài liệu 02</div>
+            <h4 class="font-bold text-ayray-charcoal">Sổ tay những bài hát Ayray</h4>
+            <p class="text-xs text-gray-700">Biên soạn 12 tác phẩm (3 dân ca gốc &amp; 9 ca khúc phát triển/đối chiếu) kèm khuông nhạc, lời gốc/dịch nghĩa và mã QR nghe giai điệu tham khảo.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/30 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase text-ayray-teal">Tài liệu 03</div>
+            <h4 class="font-bold text-ayray-charcoal">Minh chứng hệ thống (MC-01 → MC-07)</h4>
+            <p class="text-xs text-gray-700">Kiến trúc cổng thông tin 3 tầng, bài học 4 bước (45 phút), công cụ đo Pre/Post-test ẩn danh và xuất dữ liệu CSV.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khảo sát ban đầu & Đối chiếu thế hệ -->
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-ayray-gold/30 space-y-4">
+          <h3 class="font-serif text-xl font-bold text-ayray-red">1. Thực trạng nhận thức học sinh (n = 600)</h3>
+          <p class="text-xs text-gray-600">Khảo sát tại 3 trường THPT ở Đắk Lắk cho thấy học sinh tiếp cận Ayray chủ yếu thụ động qua lễ hội và mạng xã hội:</p>
+          <div class="space-y-2.5 text-xs">
+            <div class="space-y-1">
+              <div class="flex justify-between"><span>Từng nghe hoặc hát Ayray (thụ động)</span><strong>65%</strong></div>
+              <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-ayray-amber" style="width: 65%"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between"><span>Ý thức tôn trọng quyền người hát khi ghi âm/chia sẻ</span><strong>30%</strong></div>
+              <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-ayray-teal" style="width: 30%"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between"><span>Sẵn sàng tham gia câu lạc bộ</span><strong>20%</strong></div>
+              <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-ayray-indigo" style="width: 20%"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between"><span>Chủ động tìm hiểu qua mạng xã hội/video</span><strong>5%</strong></div>
+              <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-ayray-gold" style="width: 5%"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between"><span>Biết Ayray là làn điệu của người Ê Đê</span><strong>3%</strong></div>
+              <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-ayray-red" style="width: 3%"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between"><span>Nhận ra đoạn Ayray trong bài quen thuộc</span><strong>2%</strong></div>
+              <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-ayray-red" style="width: 2%"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between"><span>Hát đúng giai điệu Ayray (kỹ năng)</span><strong>1%</strong></div>
+              <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-ayray-red" style="width: 1%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-ayray-gold/30 space-y-4">
+          <h3 class="font-serif text-xl font-bold text-ayray-indigo">2. Đối chiếu Học sinh vs. Nghệ nhân</h3>
+          <p class="text-xs text-gray-600">Khoảng cách thế hệ rõ rệt cho thấy nguy cơ đứt gãy truyền thừa nếu thiếu không gian kết nối trực tiếp:</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse rounded-xl overflow-hidden">
+              <thead class="bg-ayray-charcoal text-ayray-amber">
+                <tr>
+                  <th class="p-3">Chỉ tiêu</th>
+                  <th class="p-3 text-center">Học sinh</th>
+                  <th class="p-3 text-center">Nghệ nhân</th>
+                  <th class="p-3">Nhận xét</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 bg-ayray-cream/40">
+                <tr>
+                  <td class="p-3 font-semibold">Mức biết gốc Ayray</td>
+                  <td class="p-3 text-center font-bold text-ayray-red">3%</td>
+                  <td class="p-3 text-center font-bold text-ayray-teal">50%</td>
+                  <td class="p-3 text-gray-600">Tri thức gốc tập trung ở người cao tuổi.</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="p-3 font-semibold">Chủ động tiếp cận bài cổ</td>
+                  <td class="p-3 text-center font-bold text-ayray-red">0%</td>
+                  <td class="p-3 text-center font-bold text-ayray-teal">20%</td>
+                  <td class="p-3 text-gray-600">Nguy cơ đứt gãy truyền thừa.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold">Nhu cầu học / truyền dạy</td>
+                  <td class="p-3 text-center font-bold text-ayray-red">10%</td>
+                  <td class="p-3 text-center font-bold text-ayray-teal">80%</td>
+                  <td class="p-3 text-gray-600">Nghệ nhân sẵn sàng dạy nhưng thiếu người học.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p-3.5 rounded-xl bg-ayray-indigo/5 border border-ayray-indigo/20 text-xs text-gray-700">
+            <strong>5 nhóm nguyên nhân chính:</strong> (1) Bản chất truyền khẩu &amp; ca từ cổ ngữ khó hiểu; (2) Thu hẹp không gian diễn xướng; (3) Tư liệu số tự phát thiếu đồng thuận; (4) Chưa đồng bộ cơ chế phối hợp 4 bên; (5) Định kiến của giới trẻ coi dân ca là dành cho người lớn tuổi.
+          </div>
+        </div>
+      </div>
+
+      <!-- Quy trình 6 bước số hóa có đồng thuận & 6 giải pháp GP1-GP6 -->
+      <div class="bg-ayray-charcoal text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ayray-amber">Đóng góp mới &amp; Đạo đức số</span>
+          <h3 class="font-serif text-2xl font-bold mt-1">3. Quy trình 6 bước số hóa có đồng thuận</h3>
+          <p class="text-xs text-white/75 mt-1">Tuân thủ Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15: tách riêng <strong>Văn bản đồng ý sử dụng/công bố</strong> và <strong>Văn bản xác nhận tính xác thực văn hóa</strong>.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <span class="text-ayray-amber font-bold">Bước 1</span>
+            <p class="font-semibold mt-1">Giải thích mục đích &amp; lập văn bản đồng ý</p>
+            <p class="text-white/70 mt-1">Thông báo rõ quyền rút lui, phạm vi sử dụng và lợi ích cho người hát trước khi ghi âm.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <span class="text-ayray-amber font-bold">Bước 2</span>
+            <p class="font-semibold mt-1">Ghi âm, ghi hình có ghi chú bối cảnh</p>
+            <p class="text-white/70 mt-1">Thu bằng thiết bị chuẩn gắn với bối cảnh diễn xướng thực tế tại buôn làng.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <span class="text-ayray-amber font-bold">Bước 3</span>
+            <p class="font-semibold mt-1">Lập siêu dữ liệu tối thiểu</p>
+            <p class="text-white/70 mt-1">Gồm tên bài, người hát, buôn làng, thời gian, bối cảnh, lời gốc, phiên âm, bản dịch và quyền.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <span class="text-ayray-amber font-bold">Bước 4</span>
+            <p class="font-semibold mt-1">Phiên âm thống nhất cùng nghệ nhân</p>
+            <p class="text-white/70 mt-1">Đối chiếu chính tả tiếng Ê Đê trực tiếp; AI chỉ hỗ trợ kỹ thuật, không tự xác nhận.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10">
+            <span class="text-ayray-amber font-bold">Bước 5</span>
+            <p class="font-semibold mt-1">Dịch nghĩa &amp; làm phụ đề song ngữ</p>
+            <p class="text-white/70 mt-1">Xây dựng học liệu song ngữ Ê Đê – Việt phục vụ bài học trải nghiệm 45 phút.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-ayray-amber/40">
+            <span class="text-ayray-amber font-bold">Bước 6</span>
+            <p class="font-semibold mt-1">Nghệ nhân kiểm duyệt &amp; phân quyền</p>
+            <p class="text-white/70 mt-1">Nghệ nhân là điểm xác thực cuối cùng quyết định công bố công khai hay lưu trữ nội bộ.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kết quả thực nghiệm 16 tuần & Kiểm định giả thuyết H1-H5 -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-ayray-gold/30 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-ayray-teal">Thực nghiệm sư phạm 16 tuần (03/08 – 22/11/2026)</span>
+            <h3 class="font-serif text-2xl font-bold text-ayray-charcoal">4. Kết quả đầu ra &amp; Kiểm chứng giả thuyết (H1–H5)</h3>
+          </div>
+          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">20 HS CLB • Chuyên cần 96,9%</span>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/30">
+            <div class="text-2xl font-extrabold text-ayray-red">2,2 → 6,6</div>
+            <div class="text-xs font-semibold mt-1">Điểm kỹ năng TB (/10)</div>
+            <div class="text-[11px] text-gray-500">Tăng +4,4 điểm sau 16 tuần</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/30">
+            <div class="text-2xl font-extrabold text-ayray-indigo">310/320</div>
+            <div class="text-xs font-semibold mt-1">Lượt tham dự CLB</div>
+            <div class="text-[11px] text-gray-500">Tỷ lệ chuyên cần 96,9%</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/30">
+            <div class="text-2xl font-extrabold text-ayray-teal">16 / 20</div>
+            <div class="text-xs font-semibold mt-1">Tư liệu có đồng ý công bố</div>
+            <div class="text-[11px] text-gray-500">4 tư liệu giữ kín (chưa đủ VB)</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border border-ayray-gold/30">
+            <div class="text-2xl font-extrabold text-amber-700">20 bài</div>
+            <div class="text-xs font-semibold mt-1">Phiên âm &amp; dịch nghĩa</div>
+            <div class="text-[11px] text-gray-500">Được nghệ nhân xác nhận gốc</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse rounded-xl overflow-hidden shadow-sm">
+            <thead class="bg-ayray-charcoal text-ayray-amber">
+              <tr>
+                <th class="p-3">Giả thuyết</th>
+                <th class="p-3 text-center">Trước CT (TN)</th>
+                <th class="p-3 text-center">Sau CT (ĐC)</th>
+                <th class="p-3 text-center">Sau CT (TN)</th>
+                <th class="p-3">Ghi chú khoa học</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 bg-white">
+              <tr>
+                <td class="p-3 font-bold">H1: Hiểu biết về Ayray</td>
+                <td class="p-3 text-center">6%</td>
+                <td class="p-3 text-center">6%</td>
+                <td class="p-3 text-center font-bold text-ayray-red">60%</td>
+                <td class="p-3 text-gray-600">Tăng rõ rệt ở nhóm thực nghiệm.</td>
+              </tr>
+              <tr class="bg-ayray-cream/40">
+                <td class="p-3 font-bold">H2: Tôn trọng quyền người hát</td>
+                <td class="p-3 text-center">4%</td>
+                <td class="p-3 text-center">4%</td>
+                <td class="p-3 text-center font-bold text-ayray-red">70%</td>
+                <td class="p-3 text-gray-600">Ý thức xin phép trước khi ghi âm, chia sẻ.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold">H3: Nhận diện &amp; hát đúng</td>
+                <td class="p-3 text-center">6%</td>
+                <td class="p-3 text-center">8%</td>
+                <td class="p-3 text-center font-bold text-ayray-red">50%</td>
+                <td class="p-3 text-gray-600">Luyến láy và đối đáp cặp cải thiện +5 điểm.</td>
+              </tr>
+              <tr class="bg-ayray-cream/40">
+                <td class="p-3 font-bold">H4: Ứng xử số đúng cách</td>
+                <td class="p-3 text-center">4%</td>
+                <td class="p-3 text-center">6%</td>
+                <td class="p-3 text-center font-bold text-ayray-red">80%</td>
+                <td class="p-3 text-gray-600">Mức tăng cao nhất trong 5 tiêu chí.</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-bold">H5: Duy trì sau can thiệp</td>
+                <td class="p-3 text-center">0%</td>
+                <td class="p-3 text-center">50%</td>
+                <td class="p-3 text-center font-bold text-ayray-indigo">50%</td>
+                <td class="p-3 text-gray-600">Cần theo dõi dài hạn (6–12 tháng) để kiểm định.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Hạn chế & Tài liệu tham khảo -->
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-ayray-gold/30 space-y-3">
+          <h3 class="font-serif text-lg font-bold text-ayray-charcoal">5. Hạn chế phương pháp luận &amp; Hướng mở rộng</h3>
+          <ul class="text-xs text-gray-700 space-y-2 list-disc pl-5">
+            <li><strong>Thiếu tính độc lập của người chấm:</strong> Cần mời giám khảo độc lập ngoài dự án chấm lại mẫu ghi âm đại diện.</li>
+            <li><strong>Chưa thực hiện chấm mù:</strong> Cần mã hóa ẩn danh bản thu trước – sau để tránh thiên lệch kỳ vọng.</li>
+            <li><strong>Nhóm đối chứng chưa đầy đủ dữ liệu cùng phiếu:</strong> Sổ tay hiện ghi nhận 20 HS CLB; cần bổ sung đủ mẫu đối chứng (n = 20–50) để kiểm định nhân quả chặt chẽ.</li>
+            <li><strong>Hướng phát triển:</strong> Mở rộng ra nhiều trường học &amp; buôn làng, theo dõi duy trì H5 sau 1–3 năm, so sánh với các làn điệu truyền khẩu khác của Tây Nguyên.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-ayray-gold/30 space-y-3">
+          <h3 class="font-serif text-lg font-bold text-ayray-charcoal">6. Tài liệu tham khảo chính</h3>
+          <ol class="text-xs text-gray-700 space-y-1.5 list-decimal pl-5">
+            <li>UNESCO (2003). <em>Công ước bảo vệ di sản văn hóa phi vật thể</em>. Paris.</li>
+            <li>Smith, L., &amp; Akagawa, N. (2009). <em>Intangible Heritage</em>. Routledge.</li>
+            <li>Quốc hội (2024). <em>Luật Di sản văn hóa số 45/2024/QH15</em>.</li>
+            <li>Quốc hội (2025). <em>Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15</em>.</li>
+            <li>Thủ tướng Chính phủ (2020). <em>Quyết định số 749/QĐ-TTg về chuyển đổi số quốc gia</em>.</li>
+            <li>Sở GD&amp;ĐT Đắk Lắk (2026). <em>Kế hoạch tổ chức Cuộc thi KHKT cấp tỉnh năm học 2026–2027</em>.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. SỐ LIỆU MINH BẠCH -->
+    <section id="page-stats" class="page-section space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-ayray-red">Minh bạch nguồn dữ liệu</span>
+        <h2 class="font-serif text-3xl font-bold text-ayray-charcoal">Trang Số liệu & Biểu đồ</h2>
+        <p class="text-sm text-gray-600 mt-1">Lưu ý: Số liệu toàn tỉnh Đắk Lắk dưới đây là số liệu chung của nhiều loại hình di sản, không riêng Ayray.</p>
+      </div>
+      <div id="sectionImg-stats" class="empty:hidden"></div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-ayray-gold/30">
+          <h3 class="font-serif text-lg font-bold mb-3">Số liệu chung toàn tỉnh Đắk Lắk*</h3>
+          <canvas id="chartProvince" height="220"></canvas>
+          <p class="text-[11px] text-gray-500 mt-3">Nguồn: Báo Đắk Lắk (3/2026) – 3.749 nghệ nhân (1.015 trẻ, 55 ưu tú); baocaovien.vn (chưa rõ năm) – khoảng 3.000 người biết hát dân ca.</p>
+        </div>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-ayray-gold/30">
+          <h3 class="font-serif text-lg font-bold mb-3">Điểm kỹ năng 20 HS CLB sau 16 tuần</h3>
+          <canvas id="chartClubSkills" height="220"></canvas>
+          <p class="text-[11px] text-gray-500 mt-3">Nguồn: Sổ tay theo dõi thực nghiệm CLB Ayray, THPT Cao Bá Quát (03/08 – 22/11/2026).</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-serif text-xl font-bold mb-3">Số liệu riêng về Ayray</h3>
+        <div id="ayrayPendingStats" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- 11. TIN TỨC & SỰ KIỆN -->
+    <section id="page-news" class="page-section space-y-8">
+      <!-- Header -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-ayray-gold/30 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ayray-red">Hoạt động dự án • Năm học 2026–2027</span>
+          <h2 class="font-serif text-3xl font-bold text-ayray-charcoal mt-1">Tin tức, Sự kiện & Lịch biểu diễn</h2>
+          <p class="text-sm text-gray-600 mt-1 max-w-2xl">
+            Cập nhật các dấu mốc triển khai thực tế của Câu lạc bộ Ayray (Trường THPT Cao Bá Quát, Đắk Lắk), dựa trên Báo cáo kết quả dự án KHKT và Sổ tay bài hát Ayray.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs font-semibold">
+          <span class="px-3 py-1.5 rounded-full bg-ayray-red/10 text-ayray-red">Giải Ba Tỉnh 2026</span>
+          <span class="px-3 py-1.5 rounded-full bg-ayray-indigo/10 text-ayray-indigo">16 tuần thực nghiệm</span>
+          <span class="px-3 py-1.5 rounded-full bg-ayray-teal/10 text-ayray-teal">7 buôn khảo sát</span>
+        </div>
+      </div>
+
+      <!-- Tin nổi bật chính (Featured Story) -->
+      <article class="bg-ayray-charcoal text-white rounded-3xl overflow-hidden shadow-xl grid lg:grid-cols-12 border border-ayray-amber/30">
+        <div id="featuredNewsImageContainer" class="lg:col-span-5 thocam-diamond-bg flex items-center justify-center p-8 min-h-[220px] overflow-hidden">
+          <svg class="w-48 h-40 drop-shadow-xl" viewBox="0 0 220 160" fill="none">
+            <rect x="10" y="10" width="200" height="140" rx="16" fill="#1A1614" stroke="#E09F3E" stroke-width="2"/>
+            <!-- Biểu tượng cúp / giải thưởng + nhà dài -->
+            <path d="M40 96 L110 42 L180 96" stroke="#E09F3E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M62 96 V128 H158 V96" stroke="#D4A373" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="110" cy="76" r="14" fill="#E09F3E"/>
+            <text x="110" y="81" text-anchor="middle" fill="#1A1614" font-size="13" font-weight="800">III</text>
+            <path d="M55 128 H165" stroke="#8B1E1E" stroke-width="5" stroke-linecap="round"/>
+            <text x="110" y="143" text-anchor="middle" fill="#FDF8F2" font-size="10" font-weight="700">GIAI ĐIỆU TUỔI HỒNG 2026</text>
+          </svg>
+        </div>
+        <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-3">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-0.5 rounded-full bg-ayray-amber text-ayray-charcoal font-bold">Tin nổi bật</span>
+            <span class="text-ayray-gold font-semibold">16/11/2026 • Quyết định 1666/QĐ-SGDĐT</span>
+          </div>
+          <h3 class="font-serif text-2xl sm:text-3xl font-bold leading-snug">
+            CLB Ayray (THPT Cao Bá Quát) đạt Giải Ba Hội thi “Giai điệu tuổi hồng” tỉnh Đắk Lắk 2026
+          </h3>
+          <p class="text-sm text-white/80 leading-relaxed">
+            Với sự tham gia của 37 học sinh, các tiết mục mang chất liệu dân ca Ayray (như độc tấu đàn T'rưng <em>H'Ren lên rẫy</em> và <em>Chiếc gùi của mẹ</em> do H' Ruli Eban biểu diễn) đã góp phần lan tỏa mạnh mẽ giá trị di sản Ê Đê trên sân khấu học đường cấp tỉnh.
+          </p>
+        </div>
+      </article>
+
+      <!-- Danh sách tin tức & minh họa (render động từ JS) -->
+      <div id="newsFullList" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Lịch trình & Dấu mốc sự kiện 2026 -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-ayray-gold/30 space-y-5">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-serif text-2xl font-bold text-ayray-charcoal">Tiến độ & Lịch hoạt động năm 2026</h3>
+          <span class="text-xs text-gray-500">Theo Báo cáo kết quả thực hiện dự án (01/2026 – 12/2026)</span>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border-l-4 border-ayray-red space-y-1">
+            <div class="font-bold text-ayray-red">Tháng 01 – 03/2026</div>
+            <div class="font-semibold text-ayray-charcoal">Chuẩn bị & Khảo sát ban đầu</div>
+            <p class="text-gray-600">Khảo sát 600 HS tại 3 trường THPT; phỏng vấn sâu 5 nghệ nhân, 10 giáo viên và 10 phụ huynh.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border-l-4 border-ayray-indigo space-y-1">
+            <div class="font-bold text-ayray-indigo">Tháng 03 – 06/2026</div>
+            <div class="font-semibold text-ayray-charcoal">Thực địa 7 buôn & Trình diễn</div>
+            <p class="text-gray-600">4 buổi thực hành tại các buôn làng (Ako Dhông, Kõ Tam, Kmrơng, Êa Nao, Ju...) và đêm diễn 30/06/2026.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border-l-4 border-ayray-teal space-y-1">
+            <div class="font-bold text-ayray-teal">03/08 – 22/11/2026</div>
+            <div class="font-semibold text-ayray-charcoal">Thực nghiệm 16 tuần CLB</div>
+            <p class="text-gray-600">20 thành viên sinh hoạt đều đặn (310/320 lượt, chuyên cần 96,9%), điểm kỹ năng tăng 2,2 → 6,6/10.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-ayray-sand/60 border-l-4 border-ayray-amber space-y-1">
+            <div class="font-bold text-amber-800">Tháng 11 – 12/2026</div>
+            <div class="font-semibold text-ayray-charcoal">Hoàn thiện Sổ tay & Báo cáo</div>
+            <p class="text-gray-600">Xuất bản Sổ tay 12 bài hát Ayray, đạt Giải Ba Tỉnh (16/11/2026) và hoàn thiện 20 tư liệu xác nhận.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. LIÊN HỆ & GỬI TƯ LIỆU -->
+    <section id="page-contact" class="page-section space-y-6">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-ayray-gold/30 max-w-3xl space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ayray-red">Kết nối cộng đồng</span>
+          <h2 class="font-serif text-3xl font-bold text-ayray-charcoal">Liên hệ & Gửi tư liệu đóng góp</h2>
+        </div>
+        <div id="sectionImg-contact" class="empty:hidden"></div>
+
+        <!-- Thông tin liên hệ động (cập nhật từ Quản trị) -->
+        <div id="contactInfoDisplay" class="grid sm:grid-cols-2 gap-3 text-xs bg-ayray-sand/60 p-4 rounded-2xl border border-ayray-gold/30"></div>
+
+        <form onsubmit="handleContributeSubmit(event)" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <input type="text" required placeholder="Tên người gửi / Đại diện buôn làng" class="border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-ayray-red" />
+            <input type="text" required placeholder="Địa phương / Buôn làng" class="border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-ayray-red" />
+          </div>
+          <input type="text" required placeholder="Tên bài hát / Tư liệu đề xuất" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-ayray-red" />
+          <textarea rows="3" placeholder="Mô tả ngữ cảnh diễn xướng, người hát, tình trạng đồng thuận..." class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-ayray-red"></textarea>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-ayray-red hover:bg-red-900 text-white font-bold text-sm transition">Gửi tư liệu (Bản mẫu)</button>
+          <div id="contributeMsg" class="text-xs font-semibold text-emerald-700"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 13. QUẢN TRỊ (ADMIN) -->
+    <section id="page-admin" class="page-section space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ayray-red">Quản trị nội dung</span>
+          <h2 class="font-serif text-3xl font-bold text-ayray-charcoal">Cổng Quản trị (LocalStorage)</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="adminAuthBtn" onclick="toggleAdminAuth()" class="px-4 py-2 rounded-xl bg-ayray-amber text-ayray-charcoal text-xs font-bold transition">🔓 Mở khóa quản trị</button>
+          <button onclick="exportDataCSV()" class="px-3.5 py-2 rounded-xl bg-ayray-teal text-white text-xs font-bold hover:opacity-90">↓ Xuất CSV</button>
+          <button onclick="exportDataJSON()" class="px-3.5 py-2 rounded-xl bg-ayray-indigo text-white text-xs font-bold hover:opacity-90">↓ Xuất JSON</button>
+          <button onclick="resetSampleData()" class="px-3.5 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-ayray-charcoal text-xs font-bold">↺ Khôi phục mẫu</button>
+        </div>
+      </div>
+
+      <!-- Khung mở khóa toàn bộ quyền Quản trị -->
+      <form id="adminLockBox" onsubmit="handleAdminLogin(event)" class="bg-ayray-charcoal text-white rounded-2xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div class="flex-1 text-xs text-white/80">
+          Nhập mã PIN quản trị (mặc định: <strong class="text-ayray-amber">ayray2026</strong>) để mở khóa quyền <strong>thêm/sửa/xóa hình ảnh, âm thanh, liên hệ, bài hát, nghệ nhân & số liệu</strong>:
+        </div>
+        <input id="adminPinInput" type="password" placeholder="Nhập mã PIN..." class="bg-white/10 border border-white/25 rounded-xl px-3 py-2 text-sm text-white placeholder-white/50 focus:outline-none focus:border-ayray-amber" />
+        <button type="submit" class="px-5 py-2 rounded-xl bg-ayray-amber text-ayray-charcoal font-bold text-xs">Mở khóa</button>
+      </form>
+      <div id="adminLoginMsg" class="hidden"></div>
+
+      <!-- Khung thông báo khi đang khóa -->
+      <div id="adminLockedNotice" class="bg-white rounded-2xl p-8 text-center border-2 border-dashed border-ayray-gold/50 text-sm text-gray-600">
+        🔒 <strong>Khu vực quản trị đang bị khóa.</strong> Vui lòng nhập mã PIN ở trên để thêm/cập nhật hình ảnh, âm thanh, thông tin liên hệ và quản lý thư viện.
+      </div>
+
+      <!-- Toàn bộ form quản trị (chỉ hiện khi đã mở khóa) -->
+      <div id="adminProtectedContent" class="hidden space-y-6">
+        <div class="grid lg:grid-cols-2 gap-6">
+          <!-- Thêm bài hát mới -->
+          <form onsubmit="handleAdminAddSong(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 space-y-3">
+            <h3 class="font-serif text-lg font-bold text-ayray-red">Thêm bài hát mới</h3>
+            <input id="adminSongTitle" type="text" required placeholder="Tên bài hát" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <input id="adminSongArtist" type="text" required placeholder="Nghệ nhân / Tác giả" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <div class="grid grid-cols-2 gap-3">
+              <select id="adminSongTheme" class="border border-gray-300 rounded-xl px-3 py-2 text-sm">
+                <option value="Dân ca gốc">Dân ca gốc</option>
+                <option value="Ca khúc">Ca khúc</option>
+              </select>
+              <input id="adminSongLocation" type="text" required placeholder="Địa phương" class="border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <input id="adminSongCollector" type="text" placeholder="Người sưu tầm (mặc định: CLB Ayray)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <input id="adminSongImageUrl" type="text" placeholder="Link hình ảnh minh họa (https://... hoặc images/...)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <div>
+              <label for="adminSongImageFile" class="text-[11px] font-semibold text-gray-600 block mb-1">Hoặc chọn ảnh từ máy tính:</label>
+              <input id="adminSongImageFile" type="file" accept="image/*" class="w-full text-xs text-gray-600" />
+            </div>
+            <input id="adminSongAudioUrl" type="text" placeholder="Link file âm thanh MP3/WAV (https://... hoặc audio/...)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <div>
+              <label for="adminSongAudioFile" class="text-[11px] font-semibold text-gray-600 block mb-1">Hoặc chọn file âm thanh từ máy tính:</label>
+              <input id="adminSongAudioFile" type="file" accept="audio/*" class="w-full text-xs text-gray-600" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-ayray-amber hover:bg-amber-400 text-ayray-charcoal font-bold text-sm transition">+ Thêm vào Thư viện</button>
+          </form>
+
+          <!-- Cập nhật Hình ảnh & Âm thanh cho bài hát có sẵn -->
+          <form onsubmit="handleAdminAttachMedia(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 space-y-3">
+            <h3 class="font-serif text-lg font-bold text-ayray-teal">Bổ sung Hình ảnh & Âm thanh cho bài đã có</h3>
+            <p class="text-[11px] text-gray-500">Chọn bài hát chưa có ảnh bìa hoặc chưa có file nghe thật để cập nhật nhanh.</p>
+            <select id="adminMediaSongSelect" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm"></select>
+            <input id="adminMediaImageUrl" type="text" placeholder="Link hình ảnh mới (https://... hoặc images/...)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <div>
+              <label for="adminMediaImageFile" class="text-[11px] font-semibold text-gray-600 block mb-1">Hoặc chọn ảnh mới từ máy:</label>
+              <input id="adminMediaImageFile" type="file" accept="image/*" class="w-full text-xs text-gray-600" />
+            </div>
+            <input id="adminMediaAudioUrl" type="text" placeholder="Link âm thanh mới (https://... hoặc audio/...)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <div>
+              <label for="adminMediaAudioFile" class="text-[11px] font-semibold text-gray-600 block mb-1">Hoặc chọn file âm thanh mới từ máy:</label>
+              <input id="adminMediaAudioFile" type="file" accept="audio/*" class="w-full text-xs text-gray-600" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-ayray-teal hover:opacity-90 text-white font-bold text-sm transition">✓ Lưu Hình ảnh / Âm thanh</button>
+            <div id="adminMediaMsg" class="text-xs font-semibold text-emerald-700 hidden"></div>
+          </form>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+          <!-- Quản lý & Xóa bài hát -->
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 flex flex-col">
+            <h3 class="font-serif text-lg font-bold text-ayray-charcoal mb-2">Quản lý & Xóa bài hát trong Thư viện</h3>
+            <div id="adminSongList" class="divide-y divide-gray-100 max-h-72 overflow-y-auto text-sm flex-1"></div>
+          </div>
+
+          <!-- Cập nhật Thông tin Liên hệ -->
+          <form onsubmit="handleAdminUpdateContact(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 space-y-3">
+            <h3 class="font-serif text-lg font-bold text-ayray-red">Cập nhật thông tin Liên hệ</h3>
+            <input id="adminContactOrg" type="text" placeholder="Đơn vị phụ trách (VD: CLB Ayray, THPT Cao Bá Quát)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <input id="adminContactPhone" type="text" placeholder="Số điện thoại liên hệ" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <input id="adminContactEmail" type="email" placeholder="Email liên hệ" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <input id="adminContactAddress" type="text" placeholder="Địa chỉ / Buôn làng" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-ayray-red hover:bg-red-900 text-white font-bold text-sm transition">✓ Lưu thông tin Liên hệ</button>
+            <div id="adminContactMsg" class="text-xs font-semibold text-emerald-700 hidden"></div>
+          </form>
+        </div>
+
+        <!-- Cập nhật Hình ảnh cho phần Thành tích & Tin tức -->
+        <form onsubmit="handleAdminAttachNewsImage(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-serif text-lg font-bold text-ayray-amber">Cập nhật hình ảnh phần Thành tích & Tin tức (từng mục riêng)</h3>
+              <p class="text-[11px] text-gray-500">Bạn có thể thêm, đổi hoặc xóa ảnh cho tất cả các mục tin nổi bật và thành tích cùng lúc.</p>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-ayray-amber hover:bg-amber-400 text-ayray-charcoal font-bold text-xs transition">✓ Lưu tất cả ảnh Tin tức</button>
+          </div>
+          <div id="adminNewsImagesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <div id="adminNewsImageMsg" class="text-xs font-semibold text-emerald-700 hidden"></div>
+        </form>
+
+        <!-- Cập nhật Hình ảnh cho phần Giới thiệu -->
+        <form onsubmit="handleAdminAttachAboutImage(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 space-y-4">
+          <h3 class="font-serif text-lg font-bold text-ayray-indigo">Cập nhật hình ảnh phần Giới thiệu (3 mục riêng biệt)</h3>
+          <p class="text-[11px] text-gray-500">Bạn có thể thêm hoặc đổi ảnh cho cả 3 mục cùng lúc (dán link hoặc tải ảnh trực tiếp từ máy tính).</p>
+          <div class="grid md:grid-cols-3 gap-4">
+            <!-- Mục tiêu dự án -->
+            <div class="p-3.5 rounded-xl bg-ayray-sand/40 border border-ayray-gold/30 space-y-2">
+              <div class="text-xs font-bold text-ayray-red uppercase">1. Mục tiêu dự án</div>
+              <input id="adminAboutGoalUrl" type="text" placeholder="Dán link ảnh..." class="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              <input id="adminAboutGoalFile" type="file" accept="image/*" class="w-full text-[11px] text-gray-600" />
+              <button type="button" onclick="clearAboutImage('goal')" class="text-[11px] font-semibold text-rose-600 hover:underline">Xóa ảnh mục này</button>
+            </div>
+            <!-- Đơn vị thực hiện -->
+            <div class="p-3.5 rounded-xl bg-ayray-sand/40 border border-ayray-gold/30 space-y-2">
+              <div class="text-xs font-bold text-ayray-indigo uppercase">2. Đơn vị thực hiện</div>
+              <input id="adminAboutUnitUrl" type="text" placeholder="Dán link ảnh..." class="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              <input id="adminAboutUnitFile" type="file" accept="image/*" class="w-full text-[11px] text-gray-600" />
+              <button type="button" onclick="clearAboutImage('unit')" class="text-[11px] font-semibold text-rose-600 hover:underline">Xóa ảnh mục này</button>
+            </div>
+            <!-- Thành tích nổi bật -->
+            <div class="p-3.5 rounded-xl bg-ayray-sand/40 border border-ayray-gold/30 space-y-2">
+              <div class="text-xs font-bold text-ayray-amber uppercase">3. Thành tích nổi bật</div>
+              <input id="adminAboutAchievementUrl" type="text" placeholder="Dán link ảnh..." class="w-full border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              <input id="adminAboutAchievementFile" type="file" accept="image/*" class="w-full text-[11px] text-gray-600" />
+              <button type="button" onclick="clearAboutImage('achievement')" class="text-[11px] font-semibold text-rose-600 hover:underline">Xóa ảnh mục này</button>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-ayray-indigo hover:bg-blue-900 text-white font-bold text-sm transition">✓ Lưu hình ảnh cả 3 mục Giới thiệu</button>
+          <div id="adminAboutImageMsg" class="text-xs font-semibold text-emerald-700 hidden"></div>
+        </form>
+
+        <!-- Quản trị hình ảnh TỔNG HỢP cho tất cả các phần còn lại -->
+        <form onsubmit="handleAdminAttachAllSectionImage(event)" class="bg-white rounded-2xl p-5 shadow-sm border-2 border-ayray-amber space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-serif text-lg font-bold text-ayray-red">Cập nhật hình ảnh cho TẤT CẢ các phần khác (từng mục riêng)</h3>
+              <p class="text-[11px] text-gray-500">Tất cả 10 mục nội dung (Ayray là gì, 3 nhạc cụ, Nghệ nhân, Bản đồ số, Lớp học, Nghiên cứu, Số liệu, Liên hệ) đều có ô dán link và tải ảnh riêng.</p>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-ayray-red hover:bg-red-900 text-white font-bold text-xs transition">✓ Lưu tất cả ảnh</button>
+          </div>
+          <div id="adminAllSectionsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <div id="adminAllSectionMsg" class="text-xs font-semibold text-emerald-700 hidden"></div>
+        </form>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+          <!-- Thêm nghệ nhân -->
+          <form onsubmit="handleAdminAddArtisan(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 space-y-3">
+            <h3 class="font-serif text-lg font-bold text-ayray-indigo">Thêm hồ sơ nghệ nhân</h3>
+            <input id="adminArtisanName" type="text" required placeholder="Tên nghệ nhân" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <input id="adminArtisanRole" type="text" required placeholder="Vai trò / Danh hiệu" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <input id="adminArtisanVillage" type="text" required placeholder="Buôn làng / Đơn vị" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <textarea id="adminArtisanBio" rows="2" placeholder="Tiểu sử ngắn" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-ayray-indigo text-white font-bold text-sm">+ Thêm nghệ nhân</button>
+          </form>
+
+          <!-- Cập nhật số liệu Ayray -->
+          <form onsubmit="handleAdminUpdateStats(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 space-y-3">
+            <h3 class="font-serif text-lg font-bold text-ayray-teal">Cập nhật số liệu riêng Ayray</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <input id="statSingers" type="text" placeholder="Số người hát Ayray" class="border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+              <input id="statSongs" type="text" placeholder="Số bài đã sưu tầm" class="border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+              <input id="statRecordings" type="text" placeholder="Số bản ghi âm" class="border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+              <input id="statClasses" type="text" placeholder="Số lớp & học viên" class="border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-ayray-teal text-white font-bold text-sm">Lưu số liệu</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. QUẢN TRỊ (ADMIN) -->
+    <section id="page-admin" class="page-section space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ayray-red">Quản trị nội dung</span>
+          <h2 class="font-serif text-3xl font-bold text-ayray-charcoal">Cổng Quản trị (LocalStorage)</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="adminAuthBtn" onclick="toggleAdminAuth()" class="px-4 py-2 rounded-xl bg-ayray-amber text-ayray-charcoal text-xs font-bold transition">🔓 Mở khóa quyền xóa</button>
+          <button onclick="exportDataCSV()" class="px-3.5 py-2 rounded-xl bg-ayray-teal text-white text-xs font-bold hover:opacity-90">↓ Xuất CSV</button>
+          <button onclick="exportDataJSON()" class="px-3.5 py-2 rounded-xl bg-ayray-indigo text-white text-xs font-bold hover:opacity-90">↓ Xuất JSON</button>
+          <button onclick="resetSampleData()" class="px-3.5 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-ayray-charcoal text-xs font-bold">↺ Khôi phục mẫu</button>
+        </div>
+      </div>
+
+      <!-- Khung mở khóa quyền xóa -->
+      <form id="adminLockBox" onsubmit="handleAdminLogin(event)" class="bg-ayray-charcoal text-white rounded-2xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div class="flex-1 text-xs text-white/80">
+          Nhập mã PIN quản trị (mặc định: <strong class="text-ayray-amber">ayray2026</strong>) để hiện nút Xóa bài hát ở Thư viện và Quản trị:
+        </div>
+        <input id="adminPinInput" type="password" placeholder="Nhập mã PIN..." class="bg-white/10 border border-white/25 rounded-xl px-3 py-2 text-sm text-white placeholder-white/50 focus:outline-none focus:border-ayray-amber" />
+        <button type="submit" class="px-5 py-2 rounded-xl bg-ayray-amber text-ayray-charcoal font-bold text-xs">Mở khóa</button>
+      </form>
+      <div id="adminLoginMsg" class="hidden"></div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- Thêm bài hát mới -->
+        <form onsubmit="handleAdminAddSong(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 space-y-3">
+          <h3 class="font-serif text-lg font-bold text-ayray-red">Thêm bài hát mới</h3>
+          <input id="adminSongTitle" type="text" required placeholder="Tên bài hát" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+          <input id="adminSongArtist" type="text" required placeholder="Nghệ nhân / Tác giả" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+          <div class="grid grid-cols-2 gap-3">
+            <select id="adminSongTheme" class="border border-gray-300 rounded-xl px-3 py-2 text-sm">
+              <option value="Dân ca gốc">Dân ca gốc</option>
+              <option value="Ca khúc">Ca khúc</option>
+            </select>
+            <input id="adminSongLocation" type="text" required placeholder="Địa phương" class="border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <input id="adminSongCollector" type="text" placeholder="Người sưu tầm (mặc định: CLB Ayray)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+          <input id="adminSongAudioUrl" type="text" placeholder="Link file âm thanh MP3/WAV (https://... hoặc audio/...)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+          <div>
+            <label for="adminSongAudioFile" class="text-[11px] font-semibold text-gray-600 block mb-1">Hoặc chọn file âm thanh từ máy tính để nghe thử:</label>
+            <input id="adminSongAudioFile" type="file" accept="audio/*" class="w-full text-xs text-gray-600" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-ayray-amber hover:bg-amber-400 text-ayray-charcoal font-bold text-sm transition">+ Thêm vào Thư viện</button>
+        </form>
+
+        <!-- Quản lý & Xóa bài hát -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 flex flex-col">
+          <h3 class="font-serif text-lg font-bold text-ayray-charcoal mb-2">Quản lý & Xóa bài hát trong Thư viện</h3>
+          <div id="adminSongList" class="divide-y divide-gray-100 max-h-72 overflow-y-auto text-sm flex-1"></div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- Thêm nghệ nhân -->
+        <form onsubmit="handleAdminAddArtisan(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 space-y-3">
+          <h3 class="font-serif text-lg font-bold text-ayray-indigo">Thêm hồ sơ nghệ nhân</h3>
+          <input id="adminArtisanName" type="text" required placeholder="Tên nghệ nhân" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+          <input id="adminArtisanRole" type="text" required placeholder="Vai trò / Danh hiệu" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+          <input id="adminArtisanVillage" type="text" required placeholder="Buôn làng / Đơn vị" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+          <textarea id="adminArtisanBio" rows="2" placeholder="Tiểu sử ngắn" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-ayray-indigo text-white font-bold text-sm">+ Thêm nghệ nhân</button>
+        </form>
+
+        <!-- Cập nhật số liệu Ayray -->
+        <form onsubmit="handleAdminUpdateStats(event)" class="bg-white rounded-2xl p-5 shadow-sm border border-ayray-gold/30 space-y-3">
+          <h3 class="font-serif text-lg font-bold text-ayray-teal">Cập nhật số liệu riêng Ayray</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="statSingers" type="text" placeholder="Số người hát Ayray" class="border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <input id="statSongs" type="text" placeholder="Số bài đã sưu tầm" class="border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <input id="statRecordings" type="text" placeholder="Số bản ghi âm" class="border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+            <input id="statClasses" type="text" placeholder="Số lớp & học viên" class="border border-gray-300 rounded-xl px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-ayray-teal text-white font-bold text-sm">Lưu số liệu</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TRÌNH PHÁT NHẠC LIÊN TỤC (CỐ ĐỊNH ĐÁY MÀN HÌNH) -->
+  <footer class="fixed bottom-0 left-0 right-0 z-40 bg-ayray-charcoal/95 backdrop-blur-md text-white border-t border-ayray-amber/40 shadow-2xl">
+    <div class="w-full h-1 bg-white/10">
+      <div id="playerProgressBar" class="h-full bg-ayray-amber transition-all duration-300" style="width: 0%;"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="playerToggleBtn" onclick="toggleAudioPlayback()" class="w-10 h-10 rounded-full bg-ayray-amber hover:bg-amber-400 text-ayray-charcoal font-bold flex items-center justify-center shrink-0 transition">
+          ▶
+        </button>
+        <div class="min-w-0">
+          <div id="playerTrackTitle" class="font-bold text-sm text-white truncate">Či ri rea</div>
+          <div id="playerTrackArtist" class="text-[11px] text-ayray-gold truncate">Dân ca Ê Đê • Sẵn sàng phát</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="playerStatus" class="hidden sm:inline text-[11px] text-white/60 mr-2">Sẵn sàng</span>
+        <button onclick="openCurrentSongLyrics()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">Lời song ngữ</button>
+        <button onclick="openQrForCurrentTrack()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">QR</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL CHI TIẾT BÀI HÁT & LUYỆN HÁT SONG NGỮ -->
+  <div id="songModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-ayray-cream rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 space-y-5 shadow-2xl border border-ayray-amber/40">
+      <div class="flex items-start justify-between gap-4 border-b border-ayray-gold/30 pb-3">
+        <div>
+          <span id="modalSongTheme" class="px-2.5 py-0.5 rounded-full bg-ayray-red/10 text-ayray-red text-xs font-bold"></span>
+          <h3 id="modalSongTitle" class="font-serif text-2xl font-bold text-ayray-charcoal mt-1"></h3>
+          <p id="modalSongSubtitle" class="text-xs text-gray-600 mt-0.5"></p>
+        </div>
+        <button onclick="closeSongModal()" class="p-2 rounded-full hover:bg-black/10 text-gray-600 font-bold">✕</button>
+      </div>
+
+      <div id="modalMetadata" class="grid sm:grid-cols-2 gap-2 text-xs bg-white p-4 rounded-2xl border border-ayray-gold/25"></div>
+
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="font-serif font-bold text-ayray-charcoal">Lời bài hát song ngữ (Ê Đê – Việt)</h4>
+          <div class="flex gap-1.5 text-[11px] font-bold">
+            <button onclick="setLyricMode('both')" class="px-2.5 py-1 rounded-lg bg-ayray-amber text-ayray-charcoal">Song ngữ</button>
+            <button onclick="setLyricMode('hide-ede')" class="px-2.5 py-1 rounded-lg bg-white border border-gray-300 hover:bg-gray-100">Ẩn Ê Đê</button>
+            <button onclick="setLyricMode('hide-vi')" class="px-2.5 py-1 rounded-lg bg-white border border-gray-300 hover:bg-gray-100">Ẩn Việt</button>
+          </div>
+          <p class="text-[11px] text-gray-500 italic">Mẹo: Chạm vào dòng bị mờ để tự kiểm tra trí nhớ. Chính tả tiếng Ê Đê cần nghệ nhân xác nhận.</p>
+          <div id="modalLyricsContainer" class="space-y-3"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2 border-t">
+          <button id="modalPlayBtn" class="px-5 py-2.5 rounded-xl bg-ayray-amber hover:bg-amber-400 text-ayray-charcoal font-bold text-sm transition">▶ Nghe bản mẫu</button>
+          <button id="modalQrBtn" class="px-5 py-2.5 rounded-xl bg-ayray-charcoal text-white font-semibold text-sm hover:bg-black transition">Hiện mã QR bài hát</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MÃ QR -->
+  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
+      <h3 id="qrModalTitle" class="font-serif text-xl font-bold text-ayray-charcoal">Mã QR chia sẻ</h3>
+      <div class="flex justify-center">
+        <canvas id="qrCanvas" width="200" height="200" class="rounded-xl border border-gray-200 shadow-inner bg-white"></canvas>
+      </div>
+      <p id="qrModalUrl" class="text-[11px] text-gray-500 break-all"></p>
+      <button onclick="closeQrModal()" class="w-full py-2.5 rounded-xl bg-ayray-charcoal text-ayray-amber font-bold text-sm">Đóng</button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+     * DỮ LIỆU MẪU (SAMPLE_DATA) - TÁCH RIÊNG RÕ RÀNG
+     * Lưu ý: Đây là dữ liệu mẫu phục vụ bản thử nghiệm Giai đoạn 1.
+     * ===================================================================== */
+    const SAMPLE_DATA = {
+      metaNote: "DỮ LIỆU MẪU - Giai đoạn 1",
+      songs: [
+        {
+          id: "buon-dur-kman",
+          title: "Buôn Dur Kmăn",
+          theme: "Dân ca gốc",
+          artist: "Dân ca Ê Đê (Krông Ana)",
+          collector: "CLB Ayray (từ Sổ tay)",
+          location: "Krông Ana, Đắk Lắk",
+          year: "2026",
+          consentStatus: "Chờ văn bản gốc xác nhận",
+          verifiedStatus: "Đang đối chiếu nghệ nhân",
+          license: "Chỉ dùng học tập nội bộ",
+          lyrics: [
+            { ede: "Buôn Dur Kmăn hăh hăh", vi: "Buôn Dur Kmăn ơi..." },
+            { ede: "Hao hão mniê êra hăh hăh", vi: "Tiếng hát gọi mời nơi buôn làng" },
+            { ede: "Buôn Ma Thuột lăh ơ jũ yâu", vi: "Từ Buôn Ma Thuột xa xôi" },
+            { ede: "Ti buôn ih lẽ ơ jũ điệt?", vi: "Buôn làng của bạn ở nơi đâu?" }
+          ]
+        },
+        {
+          id: "ci-ri-rea",
+          title: "Či ri rea",
+          theme: "Dân ca gốc",
+          artist: "Dân ca Ê Đê",
+          collector: "CLB Ayray (Sổ tay trang 3)",
+          location: "Buôn Ma Thuột",
+          year: "2026",
+          audioUrl: "audio/ci-ri-rea.mp3",
+          consentStatus: "Đã ghi nhận nguồn tham khảo",
+          verifiedStatus: "Chính tả chờ nghệ nhân xác nhận",
+          license: "Giáo dục phi thương mại",
+          lyrics: [
+            { ede: "Či ri rea buôn dea buôn prong", vi: "Či ri rea... ôi buôn làng ta, buôn làng rộng lớn," },
+            { ede: "K’plỡng dỡng dăt djam hat ênguôl", vi: "Không gian rộn ràng tươi vui, thức ăn mát lành nơi nương rẫy." },
+            { ede: "M’nga truôr jang thư rư ayõng", vi: "Hãy cùng nhau làm lụng hăng say, chăm chỉ anh nhé," },
+            { ede: "M’nga tong bi siăm sit êdi", vi: "Lời hát, lời nói sao mà dịu dàng, đẹp đẽ đến thế." },
+            { ede: "Di ñu dua bi lông dlăng", vi: "Hãy ngước nhìn về phía trước, vươn xa mà trông," },
+            { ede: "Ayõng hõng adei bi khăp h’iêng", vi: "Anh với em cùng thương mến, gắn bó vui vầy." }
+          ]
+        },
+        {
+          id: "ayong-adei",
+          title: "Ayõng Adei Bi Khăp Hơiêng",
+          theme: "Dân ca gốc",
+          artist: "Nghệ nhân Aduôn Đũng & Aê H' Ñap",
+          collector: "Dự án Ayray 2026",
+          location: "Đắk Lắk",
+          year: "2026",
+          consentStatus: "Có đồng thuận trình diễn mẫu",
+          verifiedStatus: "Nghệ nhân tham gia trực tiếp",
+          license: "Học tập & quảng bá có ghi nguồn",
+          lyrics: [
+            { ede: "Ayõng adei bi khăp hơiêng", vi: "Anh em cùng thương mến, hòa nhịp hát cùng nhau" },
+            { ede: "(Biểu diễn cùng Đing năm bên dòng thác)", vi: "Không gian diễn xướng gắn với thiên nhiên đại ngàn" }
+          ]
+        },
+        {
+          id: "suoi-hat-ayray",
+          title: "Suối Hát Ay Ray",
+          theme: "Ca khúc",
+          artist: "NS Kpă Y Lăng",
+          collector: "Sổ tay Ayray trang 5",
+          location: "Buôn Ma Thuột",
+          year: "2026",
+          consentStatus: "Tham khảo học thuật",
+          verifiedStatus: "Ca khúc dùng chất liệu Ayray",
+          license: "Trích dẫn giáo dục",
+          lyrics: [
+            { ede: "Suối mát Cao nguyên là lòng em", vi: "Qua bến nước buôn anh tìm cội nguồn" },
+            { ede: "Khúc hát Ay Ray nhà dài đây", vi: "Mùa lúa nước hôm nay mùa vàng thắm" }
+          ]
+        },
+        {
+          id: "xon-xang",
+          title: "Xôn Xang Mênh Mang Cao Nguyên Đắk Lắk",
+          theme: "Ca khúc",
+          artist: "NS Nguyễn Cường",
+          collector: "Sổ tay Ayray trang 6",
+          location: "Đắk Lắk",
+          year: "2026",
+          consentStatus: "Tham khảo học thuật",
+          verifiedStatus: "Chất liệu cồng chiêng & Ayray",
+          license: "Trích dẫn giáo dục",
+          lyrics: [
+            { ede: "Mặt trời lên trên cao nguyên bao la", vi: "Đang dâng dâng lên tô hồng như chim Tra Đao bay bay" },
+            { ede: "Hát cho cao nguyên xanh mãi mãi", vi: "Hát cho Krông Ana sóng vỗ xôn xang mênh mang" }
+          ]
+        },
+        {
+          id: "ly-ca-phe",
+          title: "Ly Cà Phê Ban Mê",
+          theme: "Ca khúc",
+          artist: "NS Nguyễn Cường",
+          collector: "Sổ tay Ayray trang 7",
+          location: "Buôn Ma Thuột",
+          year: "2026",
+          consentStatus: "Tham khảo học thuật",
+          verifiedStatus: "Phát triển tiết tấu dân gian Ê Đê",
+          license: "Trích dẫn giáo dục",
+          lyrics: [
+            { ede: "Ly cà phê như muốn nói cùng em câu gì", vi: "Hương bay theo làn khói vẽ mùa xuân long lanh" }
+          ]
+        },
+        {
+          id: "doi-chan-tran",
+          title: "Đôi Chân Trần",
+          theme: "Ca khúc",
+          artist: "NS Y Phôn Ksor",
+          collector: "Sổ tay Ayray trang 8",
+          location: "Đắk Lắk",
+          year: "2026",
+          consentStatus: "Tham khảo học thuật",
+          verifiedStatus: "Âm hưởng Ayray & Kưt",
+          license: "Trích dẫn giáo dục",
+          lyrics: [
+            { ede: "Tôi muốn quên đi tháng với ngày", vi: "Cha đi lượm quả ngọt rừng cho con đỡ đói qua đêm" }
+          ]
+        },
+        {
+          id: "hren-len-ray",
+          title: "H'Ren Lên Rẫy",
+          theme: "Ca khúc",
+          artist: "NS Nguyễn Cường",
+          collector: "Sổ tay Ayray trang 9",
+          location: "Buôn Ma Thuột",
+          year: "2026",
+          consentStatus: "Tham khảo học thuật",
+          verifiedStatus: "Âm hưởng lao động Ê Đê",
+          license: "Trích dẫn giáo dục",
+          lyrics: [
+            { ede: "Đung đưa, đung đưa chiếc gùi đung đưa", vi: "H'Ren lên rẫy, ô con đường đất đỏ" }
+          ]
+        },
+        {
+          id: "di-tim-loi-ru",
+          title: "Đi Tìm Lời Ru Nữ Thần Mặt Trời",
+          theme: "Ca khúc",
+          artist: "NS Y Phôn Ksor",
+          collector: "Sổ tay Ayray trang 10",
+          location: "Đắk Lắk",
+          year: "2026",
+          consentStatus: "Tham khảo học thuật",
+          verifiedStatus: "Chất liệu hát kể tự sự Ayray",
+          license: "Trích dẫn giáo dục",
+          lyrics: [
+            { ede: "Một mình lang thang trên đất này", vi: "Theo dấu chân cha ông từng ngày đi tìm mặt trời" }
+          ]
+        },
+        {
+          id: "con-thuong-nhau",
+          title: "Còn Thương Nhau Thì Về Buôn Ma Thuột",
+          theme: "Ca khúc",
+          artist: "NS Nguyễn Cường",
+          collector: "Sổ tay Ayray trang 11",
+          location: "Buôn Ma Thuột",
+          year: "2026",
+          consentStatus: "Tham khảo học thuật",
+          verifiedStatus: "Lối ngân cuối câu kiểu Ayray",
+          license: "Trích dẫn giáo dục",
+          lyrics: [
+            { ede: "Gặp lại em nhịp chiêng ché rượu nghiêng đêm mời", vi: "Còn yêu nhau thì về Buôn Ma Thuột" }
+          ]
+        },
+        {
+          id: "chiec-gui-cua-me",
+          title: "Chiếc Gùi Của Mẹ",
+          theme: "Ca khúc",
+          artist: "NS Trần Đức (H' Ruli Eban biểu diễn)",
+          collector: "Sổ tay Ayray trang 13",
+          location: "THPT Cao Bá Quát",
+          year: "2026",
+          consentStatus: "Có đồng ý biểu diễn CLB",
+          verifiedStatus: "Dùng đối chiếu tân nhạc & Ayray gốc",
+          license: "Giáo dục phi thương mại",
+          lyrics: [
+            { ede: "Chiếc gùi tre, gùi tre bóng đen", vi: "Ngày ngày bám trên lưng mẹ lên rừng" }
+          ]
+        }
+      ],
+      artisans: [
+        {
+          id: "aduon-dung",
+          name: "Nghệ nhân Aduôn Đũng",
+          role: "Nghệ nhân hát Ayray (Ei rei)",
+          village: "Đắk Lắk",
+          bio: "Người nắm giữ lối hát Ayray mộc mạc, da diết, biểu diễn tiêu biểu trong tác phẩm Ayõng Adei Bi Khăp Hơiêng.",
+          recordings: ["Ayõng Adei Bi Khăp Hơiêng"]
+        },
+        {
+          id: "ae-hnap",
+          name: "Nghệ nhân Aê H' Ñap",
+          role: "Nghệ nhân nhạc cụ Đing năm",
+          village: "Đắk Lắk",
+          bio: "Bậc thầy thổi khèn đing năm đệm cho hát đối đáp giao duyên và tự sự bên dòng suối đại ngàn.",
+          recordings: ["Ayõng Adei Bi Khăp Hơiêng"]
+        },
+        {
+          id: "h-ruli",
+          name: "H' Ruli Eban",
+          role: "Thành viên CLB Ayray (Đàn T'rưng & Hát)",
+          village: "Trường THPT Cao Bá Quát",
+          bio: "Biên soạn Sổ tay những bài hát Ayray, biểu diễn tại Hội thi Giai điệu tuổi hồng tỉnh Đắk Lắk 2026.",
+          recordings: ["H'Ren Lên Rẫy (T'rưng)", "Chiếc Gùi Của Mẹ"]
+        }
+      ],
+      villages: [
+        { id: "ako-dhong", name: "Buôn Ako Dhông", x: 180, y: 120, area: "TP. Buôn Ma Thuột", info: "Buôn cổ nổi tiếng giữ gìn kiến trúc nhà dài và không gian sinh hoạt văn hóa Ê Đê." },
+        { id: "dha-prong", name: "Buôn Dhă Prông", x: 280, y: 85, area: "TP. Buôn Ma Thuột", info: "Điểm khảo sát thực hành hát Ayray trong cộng đồng và gia đình." },
+        { id: "ko-tam", name: "Buôn Kõ Tam", x: 430, y: 135, area: "P. Tân An", info: "Khu vực bến nước, tổ chức các buổi thực hành ngoài trời gắn bối cảnh gốc." },
+        { id: "kmrong", name: "Buôn Kmrơng", x: 370, y: 205, area: "TP. Buôn Ma Thuột", info: "Buôn làng khảo sát và kết nối nghệ nhân truyền dạy trực tiếp." },
+        { id: "ea-nao", name: "Buôn Êa Nao", x: 260, y: 245, area: "TP. Buôn Ma Thuột", info: "Ghi nhận các hình thức diễn xướng nghi lễ và đối đáp." },
+        { id: "ju", name: "Buôn Ju", x: 150, y: 260, area: "TP. Buôn Ma Thuột", info: "Địa bàn thực địa kết nối thế hệ trẻ học sinh với nghệ nhân cao tuổi." },
+        { id: "tong-ju", name: "Buôn Tơng Jũ", x: 455, y: 270, area: "P. Ea Kao", info: "Buôn làng có truyền thống giữ gìn thổ cẩm và dân ca Ê Đê." }
+      ],
+      news: [
+        {
+          date: "16/11/2026",
+          category: "Thành tích",
+          illustration: "award",
+          imageUrl: "",
+          title: "CLB Ayray đạt Giải Ba Hội thi Giai điệu tuổi hồng tỉnh Đắk Lắk",
+          desc: "Theo Quyết định số 1666/QĐ-SGDĐT, 37 học sinh tham gia biểu diễn đã lan tỏa bản sắc Ê Đê qua các tiết mục mang âm hưởng Ayray."
+        },
+        {
+          date: "22/11/2026",
+          category: "Thực nghiệm",
+          illustration: "chart",
+          imageUrl: "",
+          title: "Hoàn thành 16 tuần thực nghiệm sư phạm cùng 20 học sinh CLB",
+          desc: "Tỷ lệ chuyên cần đạt 96,9% (310/320 lượt tham dự), điểm kỹ năng trung bình tăng từ 2,2 lên 6,6/10 (+4,4 điểm)."
+        },
+        {
+          date: "12/2026",
+          category: "Tư liệu số",
+          illustration: "archive",
+          imageUrl: "",
+          title: "Hoàn thành 20 tư liệu được nghệ nhân xác nhận & Sổ tay 12 bài hát",
+          desc: "Gồm 16 tư liệu có văn bản đồng ý công bố (4 tư liệu giữ kín đúng đạo đức số) và 20 bài phiên âm – dịch nghĩa song ngữ Ê Đê – Việt."
+        },
+        {
+          date: "30/06/2026",
+          category: "Sự kiện",
+          illustration: "stage",
+          imageUrl: "",
+          title: "Đêm trình diễn tổng kết học kỳ & kết nối nghệ nhân buôn làng",
+          desc: "Tổ chức 2 buổi kết nối nghệ nhân và 4 buổi thực hành tại không gian gần bối cảnh gốc ở các buôn Ako Dhông, Kõ Tam, Kmrơng, Êa Nao, Ju."
+        },
+        {
+          date: "03/2026",
+          category: "Khảo sát",
+          illustration: "community",
+          imageUrl: "",
+          title: "Công bố kết quả khảo sát nhận thức trên 600 học sinh THPT",
+          desc: "65% từng nghe Ayray thụ động, nhưng chỉ 3% biết nguồn gốc Ê Đê và 1% hát đúng giai điệu — khẳng định tính cấp thiết của dự án."
+        },
+        {
+          date: "03/2026",
+          category: "Số liệu tỉnh",
+          illustration: "data",
+          imageUrl: "",
+          title: "Cập nhật số liệu nghệ nhân toàn tỉnh từ Báo Đắk Lắk",
+          desc: "Ghi nhận 3.749 nghệ nhân các loại hình di sản chung (trong đó 1.015 nghệ nhân trẻ và 55 nghệ nhân ưu tú)."
+        }
+      ],
+      featuredNewsImageUrl: "",
+      ayrayStats: {
+        singers: "Đang cập nhật",
+        songs: "Đang cập nhật",
+        recordings: "Đang cập nhật",
+        classes: "Đang cập nhật"
+      },
+      contactInfo: {
+        org: "Câu lạc bộ Ayray – Trường THPT Cao Bá Quát",
+        phone: "Đang cập nhật",
+        email: "Đang cập nhật",
+        address: "Đắk Lắk, Việt Nam"
+      },
+      aboutImages: {
+        goal: "",
+        unit: "",
+        achievement: ""
+      },
+      sectionImages: {}
+    };
+
+    /* TỪ ĐIỂN ĐA NGÔN NGỮ (VI / ÊĐ / EN) */
+    const I18N = {
+      vi: {
+        brand_title: "Không gian số Ayray",
+        brand_sub: "Dân ca Ê Đê • Đắk Lắk",
+        search_placeholder: "Tìm bài hát, nghệ nhân, tư liệu...",
+        hero_badge: "Dự án KHKT 2026–2027 • THPT Cao Bá Quát, Đắk Lắk",
+        hero_title_1: "Bảo tồn sống làn điệu",
+        hero_title_2: "của người Ê Đê",
+        hero_desc: "Không gian lưu trữ, học tập song ngữ và truyền dạy có đồng thuận. Kết nối tri thức nghệ nhân buôn làng với thế hệ trẻ qua công nghệ số và giáo dục trải nghiệm.",
+        btn_explore_lib: "Khám phá Thư viện",
+        btn_goto_class: "Vào Lớp học 45 phút",
+        btn_goto_stats: "Xem Số liệu minh bạch",
+        featured_track: "Bài hát Ayray tiêu biểu",
+        nav: [
+          ["home", "Trang chủ"], ["about", "Giới thiệu"], ["what", "Ayray là gì"],
+          ["instruments", "Nhạc cụ"], ["library", "Thư viện"], ["artisans", "Nghệ nhân"],
+          ["map", "Bản đồ số"], ["classroom", "Lớp học"], ["research", "Nghiên cứu"],
+          ["stats", "Số liệu"], ["news", "Tin tức"], ["contact", "Liên hệ"], ["admin", "Quản trị"]
+        ]
+      },
+      ede: {
+        brand_title: "Anôk sô Ayray",
+        brand_sub: "Dân ca Ê Đê • Đắk Lắk",
+        search_placeholder: "Hiu duê ayray, nghệ nhân...",
+        hero_badge: "Dự án KHKT 2026–2027 • THPT Cao Bá Quát",
+        hero_title_1: "Pơdơk klei mdrong",
+        hero_title_2: "kơ phung Ê Đê",
+        hero_desc: "Anôk lưu trữ, hrăm dua mñei (Ê Đê – Việt) leh anăn đru kơ phung đeh hlăm buôn sang.",
+        btn_explore_lib: "Dlăng Kho tư liệu",
+        btn_goto_class: "Hrăm 45 phút",
+        btn_goto_stats: "Dlăng Số liệu",
+        featured_track: "Mdrong Ayray tiêu biểu",
+        nav: [
+          ["home", "Sang"], ["about", "Giới thiệu"], ["what", "Ayray yơ?"],
+          ["instruments", "Nhạc cụ"], ["library", "Thư viện"], ["artisans", "Nghệ nhân"],
+          ["map", "Bản đồ"], ["classroom", "Lớp hrăm"], ["research", "Nghiên cứu"],
+          ["stats", "Số liệu"], ["news", "Tin tức"], ["contact", "Liên hệ"], ["admin", "Quản trị"]
+        ]
+      },
+      en: {
+        brand_title: "Ayray Digital Space",
+        brand_sub: "Ede Folk Song • Dak Lak",
+        search_placeholder: "Search songs, artisans, archives...",
+        hero_badge: "Science Project 2026–2027 • Cao Ba Quat High School",
+        hero_title_1: "Living Preservation of",
+        hero_title_2: "of the Ede People",
+        hero_desc: "A consent-based digital archive and bilingual learning space connecting village elders with young generations.",
+        btn_explore_lib: "Explore Library",
+        btn_goto_class: "45-min Lesson",
+        btn_goto_stats: "View Statistics",
+        featured_track: "Featured Ayray Song",
+        nav: [
+          ["home", "Home"], ["about", "About"], ["what", "What is Ayray"],
+          ["instruments", "Instruments"], ["library", "Library"], ["artisans", "Artisans"],
+          ["map", "Digital Map"], ["classroom", "Classroom"], ["research", "Research"],
+          ["stats", "Statistics"], ["news", "News"], ["contact", "Contact"], ["admin", "Admin"]
+        ]
+      }
+    };
+
+    /* TRẠNG THÁI ỨNG DỤNG */
+    const STORAGE_KEY = "ayray_digital_space_data_v1";
+    let appData = loadAppData();
+    let currentLang = "vi";
+    let currentPage = "home";
+    let currentTrackId = "ci-ri-rea";
+    let isPlaying = false;
+    let isAdminUnlocked = sessionStorage.getItem("ayray_admin_unlocked") === "true";
+    const ADMIN_PIN = "ayray2026";
+    let audioCtx = null;
+    let melodyTimer = null;
+    let progressValue = 0;
+    let htmlAudio = new Audio();
+    htmlAudio.addEventListener("timeupdate", () => {
+      if (htmlAudio.duration) {
+        const pct = (htmlAudio.currentTime / htmlAudio.duration) * 100;
+        const bar = document.getElementById("playerProgressBar");
+        if (bar) bar.style.width = pct + "%";
+      }
+    });
+    htmlAudio.addEventListener("ended", () => {
+      isPlaying = false;
+      const btn = document.getElementById("playerToggleBtn");
+      const status = document.getElementById("playerStatus");
+      const bar = document.getElementById("playerProgressBar");
+      if (btn) btn.textContent = "▶";
+      if (status) status.textContent = "Đã phát xong";
+      if (bar) bar.style.width = "0%";
+    });
+
+    function loadAppData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(SAMPLE_DATA));
+    }
+
+    function saveAppData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {}
+    }
+
+    /* KHỞI TẠO KHI TẢI TRANG */
+    window.addEventListener("load", () => {
+      initVisitCounter();
+      renderNav();
+      populateFilters();
+      renderHomeNews();
+      renderNewsFull();
+      renderAboutImages();
+      renderAllSectionImages();
+      renderAdminNewsImagesGrid();
+      renderAdminAllSectionsGrid();
+      renderContactInfo();
+      updateAdminUI();
+      renderLibrary();
+      renderAdminSongList();
+      renderArtisans();
+      renderMap();
+      renderAyrayPendingStats();
+      initCharts();
+    });
+
+    /* BỘ ĐẾM LƯỢT TRUY CẬP (localStorage) */
+    function initVisitCounter() {
+      const key = "ayray_visit_count";
+      let count = parseInt(localStorage.getItem(key) || "0", 10) + 1;
+      localStorage.setItem(key, String(count));
+      document.getElementById("homeVisitCounter").textContent = count.toLocaleString("vi-VN");
+    }
+
+    /* ĐIỀU HƯỚNG SPA */
+    function navigate(pageId) {
+      currentPage = pageId;
+      document.querySelectorAll(".page-section").forEach(sec => sec.classList.remove("active"));
+      const target = document.getElementById("page-" + pageId);
+      if (target) target.classList.add("active");
+      document.getElementById("mobileMenu").classList.add("hidden");
+      renderNav();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById("mobileMenu").classList.toggle("hidden");
+    }
+
+    function renderNav() {
+      const navItems = I18N[currentLang].nav;
+      const desktopNav = document.getElementById("desktopNav");
+      const mobileNav = document.getElementById("mobileNavLinks");
+
+      desktopNav.innerHTML = navItems.map(([id, label]) => `
+        <button onclick="navigate('${id}')"
+          class="px-3 py-1.5 rounded-lg whitespace-nowrap transition ${currentPage === id ? 'bg-ayray-amber text-ayray-charcoal font-bold' : 'text-white/80 hover:bg-white/10 hover:text-white'}">
+          ${label}
+        </button>
+      `).join("");
+
+      mobileNav.innerHTML = navItems.map(([id, label]) => `
+        <button onclick="navigate('${id}')"
+          class="px-3 py-2 rounded-lg text-left transition ${currentPage === id ? 'bg-ayray-amber text-ayray-charcoal font-bold' : 'bg-white/5 text-white/90 hover:bg-white/15'}">
+          ${label}
+        </button>
+      `).join("");
+    }
+
+    /* CHUYỂN ĐỔI NGÔN NGỮ */
+    function setLanguage(lang) {
+      currentLang = lang;
+      ["vi", "ede", "en"].forEach(l => {
+        const btn = document.getElementById("lang-" + l);
+        btn.className = l === lang
+          ? "px-2.5 py-1 rounded-full bg-ayray-amber text-ayray-charcoal transition"
+          : "px-2.5 py-1 rounded-full text-white/80 hover:text-white transition";
+      });
+      document.getElementById("edeNoticeBanner").classList.toggle("hidden", lang !== "ede");
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[lang][key]) el.textContent = I18N[lang][key];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (I18N[lang][key]) el.setAttribute("placeholder", I18N[lang][key]);
+      });
+      renderNav();
+    }
+
+    /* TÌM KIẾM TOÀN TRANG */
+    function handleGlobalSearch(query) {
+      const dropdown = document.getElementById("searchDropdown");
+      const q = (query || "").trim().toLowerCase();
+      if (!q) {
+        dropdown.classList.add("hidden");
+        return;
+      }
+      const songHits = appData.songs.filter(s =>
+        s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q)
+      ).slice(0, 5);
+      const artisanHits = appData.artisans.filter(a =>
+        a.name.toLowerCase().includes(q) || a.role.toLowerCase().includes(q)
+      ).slice(0, 3);
+
+      let html = "";
+      songHits.forEach(s => {
+        const safeId = String(s.id).replace(/'/g, "");
+        html += `<button onclick="openSongModal('${safeId}');document.getElementById('searchDropdown').classList.add('hidden')" class="w-full text-left px-4 py-2.5 hover:bg-ayray-sand border-b border-gray-100">
+          <div class="text-sm font-bold text-ayray-red">♪ ${s.title}</div>
+          <div class="text-[11px] text-gray-500">${s.artist} • ${s.theme}</div>
+        </button>`;
+      });
+      artisanHits.forEach(a => {
+        html += `<button onclick="navigate('artisans');document.getElementById('searchDropdown').classList.add('hidden')" class="w-full text-left px-4 py-2.5 hover:bg-ayray-sand border-b border-gray-100">
+          <div class="text-sm font-bold text-ayray-indigo">👤 ${a.name}</div>
+          <div class="text-[11px] text-gray-500">${a.role}</div>
+        </button>`;
+      });
+      if (!html) html = `<div class="p-4 text-xs text-gray-500">Không tìm thấy kết quả phù hợp.</div>`;
+      dropdown.innerHTML = html;
+      dropdown.classList.remove("hidden");
+    }
+
+    /* THƯ VIỆN & BỘ LỌC */
+    function populateFilters() {
+      const artisans = [...new Set(appData.songs.map(s => s.artist))];
+      const locations = [...new Set(appData.songs.map(s => s.location))];
+      const years = [...new Set(appData.songs.map(s => s.year))];
+
+      document.getElementById("filterArtisan").innerHTML = `<option value="all">Tất cả nghệ nhân / tác giả</option>` + artisans.map(x => `<option value="${x}">${x}</option>`).join("");
+      document.getElementById("filterLocation").innerHTML = `<option value="all">Tất cả địa phương</option>` + locations.map(x => `<option value="${x}">${x}</option>`).join("");
+      document.getElementById("filterYear").innerHTML = `<option value="all">Tất cả năm ghi nhận</option>` + years.map(x => `<option value="${x}">${x}</option>`).join("");
+    }
+
+    function renderLibrary() {
+      const theme = document.getElementById("filterTheme").value;
+      const artisan = document.getElementById("filterArtisan").value;
+      const loc = document.getElementById("filterLocation").value;
+      const year = document.getElementById("filterYear").value;
+
+      const list = appData.songs.filter(s =>
+        (theme === "all" || s.theme === theme) &&
+        (artisan === "all" || s.artist === artisan) &&
+        (loc === "all" || s.location === loc) &&
+        (year === "all" || s.year === year)
+      );
+
+      document.getElementById("libraryGrid").innerHTML = list.map(s => `
+        <article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-ayray-gold/30 hover:shadow-md transition flex flex-col justify-between">
+          ${s.imageUrl ? `<img src="${s.imageUrl}" alt="${s.title}" class="w-full h-36 object-cover bg-ayray-sand" />` : ''}
+          <div class="p-5 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${s.theme === 'Dân ca gốc' ? 'bg-ayray-red/10 text-ayray-red' : 'bg-ayray-indigo/10 text-ayray-indigo'}">${s.theme}</span>
+              <span class="text-[11px] text-gray-400">${s.year}</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-ayray-charcoal">${s.title}</h3>
+            <p class="text-xs text-gray-600 mt-1">${s.artist}</p>
+            <p class="text-[11px] text-gray-500 mt-0.5">📍 ${s.location}</p>
+            <div class="mt-3 pt-2 border-t border-dashed border-gray-200 text-[11px] text-gray-600 space-y-0.5">
+              <div><strong>Đồng ý VB:</strong> ${s.consentStatus}</div>
+              <div><strong>Xác thực:</strong> ${s.verifiedStatus}</div>
+            </div>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <button onclick="playTrackById('${s.id}')" class="flex-1 py-2 rounded-xl bg-ayray-amber hover:bg-amber-400 text-ayray-charcoal font-bold text-xs transition">▶ Nghe mẫu</button>
+            <button onclick="openSongModal('${s.id}')" class="flex-1 py-2 rounded-xl bg-ayray-charcoal hover:bg-black text-white font-semibold text-xs transition">Lời & Chi tiết</button>
+            ${isAdminUnlocked ? `<button onclick="deleteSongById('${s.id}')" title="Xóa bài hát (Quản trị)" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-xs font-bold transition">✕</button>` : ''}
+          </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    /* ĐĂNG NHẬP QUYỀN XÓA (CHỈ QUẢN TRỊ VIÊN) */
+    function updateAdminUI() {
+      const lockBox = document.getElementById("adminLockBox");
+      const authBtn = document.getElementById("adminAuthBtn");
+      const lockedNotice = document.getElementById("adminLockedNotice");
+      const protectedContent = document.getElementById("adminProtectedContent");
+      if (lockBox) lockBox.classList.toggle("hidden", isAdminUnlocked);
+      if (lockedNotice) lockedNotice.classList.toggle("hidden", isAdminUnlocked);
+      if (protectedContent) protectedContent.classList.toggle("hidden", !isAdminUnlocked);
+      if (authBtn) {
+        authBtn.textContent = isAdminUnlocked ? "🔒 Khóa quản trị" : "🔓 Mở khóa quản trị";
+        authBtn.className = isAdminUnlocked
+          ? "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"
+          : "px-4 py-2 rounded-xl bg-ayray-amber text-ayray-charcoal text-xs font-bold transition";
+      }
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById("adminPinInput");
+      const msg = document.getElementById("adminLoginMsg");
+      if (input.value.trim() === ADMIN_PIN) {
+        isAdminUnlocked = true;
+        sessionStorage.setItem("ayray_admin_unlocked", "true");
+        input.value = "";
+        msg.textContent = "✓ Đã mở khóa quyền xóa bài hát (chỉ trong phiên này).";
+        msg.className = "text-xs font-semibold text-emerald-700 -mt-4";
+        msg.classList.remove("hidden");
+        updateAdminUI();
+        renderLibrary();
+        renderAdminSongList();
+      } else {
+        msg.textContent = "✕ Mã PIN không đúng. Vui lòng thử lại.";
+        msg.className = "text-xs font-semibold text-rose-600 -mt-4";
+        msg.classList.remove("hidden");
+      }
+    }
+
+    function toggleAdminAuth() {
+      if (isAdminUnlocked) {
+        isAdminUnlocked = false;
+        sessionStorage.removeItem("ayray_admin_unlocked");
+        const msg = document.getElementById("adminLoginMsg");
+        if (msg) msg.classList.add("hidden");
+        updateAdminUI();
+        renderLibrary();
+        renderAdminSongList();
+      } else {
+        const input = document.getElementById("adminPinInput");
+        if (input) input.focus();
+      }
+    }
+
+    /* QUẢN LÝ & XÓA BÀI HÁT */
+    function renderAdminSongList() {
+      const container = document.getElementById("adminSongList");
+      const mediaSelect = document.getElementById("adminMediaSongSelect");
+      if (mediaSelect) {
+        mediaSelect.innerHTML = appData.songs.map(s => {
+          const badge = (!s.imageUrl || !s.audioUrl) ? " (thiếu ảnh/nhạc)" : " (đủ)";
+          return `<option value="${s.id}">${s.title}${badge}</option>`;
+        }).join("");
+      }
+      const newsSelect = document.getElementById("adminNewsImageSelect");
+      if (newsSelect) {
+        const opts = [`<option value="featured">★ Tin nổi bật: Giải Ba Giai điệu tuổi hồng 2026${appData.featuredNewsImageUrl ? ' (đã có ảnh)' : ' (chưa có ảnh thật)'}</option>`];
+        appData.news.forEach((n, idx) => {
+          opts.push(`<option value="${idx}">[${n.category}] ${n.title}${n.imageUrl ? ' (đã có ảnh)' : ' (chưa có ảnh thật)'}</option>`);
+        });
+        newsSelect.innerHTML = opts.join("");
+      }
+      renderAdminNewsImagesGrid();
+      renderAdminAllSectionsGrid();
+      if (!container) return;
+      if (!isAdminUnlocked) {
+        container.innerHTML = `<div class="py-4 text-center text-gray-500 text-xs">🔒 Vui lòng nhập mã PIN quản trị ở trên để hiện nút xóa bài hát.</div>`;
+        return;
+      }
+      if (appData.songs.length === 0) {
+        container.innerHTML = `<div class="py-4 text-center text-gray-500 text-xs">Chưa có bài hát nào trong thư viện.</div>`;
+        return;
+      }
+      container.innerHTML = appData.songs.map(s => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="font-semibold text-ayray-charcoal truncate">${s.title}</div>
+            <div class="text-[11px] text-gray-500 truncate">${s.artist} • ${s.theme}</div>
+          </div>
+          <button onclick="deleteSongById('${s.id}')" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-xs font-semibold shrink-0 transition">
+            Xóa
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function deleteSongById(songId) {
+      if (!isAdminUnlocked) return;
+      const idx = appData.songs.findIndex(x => x.id === songId);
+      if (idx === -1) return;
+
+      // Nếu đang phát đúng bài bị xóa thì dừng phát
+      if (currentTrackId === songId) {
+        clearInterval(melodyTimer);
+        htmlAudio.pause();
+        htmlAudio.currentTime = 0;
+        isPlaying = false;
+        document.getElementById("playerToggleBtn").textContent = "▶";
+        document.getElementById("playerStatus").textContent = "Đã dừng";
+        document.getElementById("playerProgressBar").style.width = "0%";
+      }
+
+      appData.songs.splice(idx, 1);
+      saveAppData();
+      populateFilters();
+      renderLibrary();
+      renderAdminSongList();
+    }
+
+    /* MODAL CHI TIẾT BÀI HÁT & LUYỆN HÁT SONG NGỮ */
+    let activeLyricMode = "both";
+    function openSongModal(songId) {
+      const s = appData.songs.find(x => x.id === songId);
+      if (!s) return;
+      document.getElementById("modalSongTheme").textContent = s.theme;
+      document.getElementById("modalSongTitle").textContent = s.title;
+      document.getElementById("modalSongSubtitle").textContent = `${s.artist} • ${s.location} (${s.year})`;
+      document.getElementById("modalMetadata").innerHTML = `
+        <div><strong>Người hát / Tác giả:</strong> ${s.artist}</div>
+        <div><strong>Người sưu tầm:</strong> ${s.collector || "CLB Ayray"}</div>
+        <div><strong>Trạng thái đồng ý VB:</strong> ${s.consentStatus}</div>
+        <div><strong>Xác nhận tính xác thực:</strong> ${s.verifiedStatus}</div>
+        <div class="sm:col-span-2"><strong>Quyền sử dụng:</strong> ${s.license}</div>
+      `;
+      activeLyricMode = "both";
+      renderModalLyrics(s.lyrics);
+      document.getElementById("modalPlayBtn").onclick = () => playTrackById(s.id);
+      document.getElementById("modalQrBtn").onclick = () => openQrModal(s.title, window.location.href + "#" + s.id);
+      document.getElementById("songModal").classList.remove("hidden");
+    }
+
+    function closeSongModal() {
+      document.getElementById("songModal").classList.add("hidden");
+    }
+
+    function setLyricMode(mode) {
+      activeLyricMode = mode;
+      const title = document.getElementById("modalSongTitle").textContent;
+      const s = appData.songs.find(x => x.title === title);
+      if (s) renderModalLyrics(s.lyrics);
+    }
+
+    function renderModalLyrics(lyrics) {
+      document.getElementById("modalLyricsContainer").innerHTML = (lyrics || []).map(l => `
+        <div class="p-3.5 rounded-xl bg-white border border-ayray-gold/25">
+          <div onclick="this.classList.toggle('revealed')" class="font-bold text-ayray-red ${activeLyricMode === 'hide-ede' ? 'lyric-hidden' : ''}">${l.ede}</div>
+          <div onclick="this.classList.toggle('revealed')" class="text-sm text-gray-700 mt-1 ${activeLyricMode === 'hide-vi' ? 'lyric-hidden' : ''}">${l.vi}</div>
+        </div>
+      `).join("");
+    }
+
+    function openCurrentSongLyrics() {
+      openSongModal(currentTrackId);
+    }
+
+    /* NGHỆ NHÂN */
+    function renderArtisans() {
+      document.getElementById("artisansGrid").innerHTML = appData.artisans.map(a => `
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-ayray-gold/30 space-y-3">
+          <div class="w-12 h-12 rounded-full bg-ayray-indigo text-ayray-amber flex items-center justify-center font-serif font-bold text-xl">
+            ${a.name.charAt(0)}
+          </div>
+          <div>
+            <h3 class="font-serif text-xl font-bold text-ayray-charcoal">${a.name}</h3>
+            <p class="text-xs font-semibold text-ayray-red">${a.role}</p>
+            <p class="text-[11px] text-gray-500">📍 ${a.village}</p>
+          </div>
+          <p class="text-sm text-gray-700 leading-relaxed">${a.bio}</p>
+          <div class="text-xs bg-ayray-sand/60 p-3 rounded-xl">
+            <strong>Bản thu tiêu biểu:</strong> ${(a.recordings || []).join(", ")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* BẢN ĐỒ SỐ */
+    function renderMap() {
+      const pinsGroup = document.getElementById("mapPins");
+      const listEl = document.getElementById("mapVillageList");
+      pinsGroup.innerHTML = appData.villages.map(v => `
+        <g onclick="selectVillage('${v.id}')" class="cursor-pointer group">
+          <circle cx="${v.x}" cy="${v.y}" r="14" fill="#8B1E1E" opacity="0.35"/>
+          <circle cx="${v.x}" cy="${v.y}" r="7" fill="#E09F3E" stroke="#FDF8F2" stroke-width="2"/>
+          <text x="${v.x}" y="${v.y - 14}" text-anchor="middle" fill="#FDF8F2" font-size="11" font-weight="600">${v.name.replace("Buôn ", "")}</text>
+        </g>
+      `).join("");
+
+      listEl.innerHTML = appData.villages.map(v => `
+        <button onclick="selectVillage('${v.id}')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-ayray-sand transition flex justify-between items-center text-sm">
+          <span class="font-semibold text-ayray-charcoal">${v.name}</span>
+          <span class="text-[11px] text-gray-500">${v.area}</span>
+        </button>
+      `).join("");
+
+      selectVillage(appData.villages[0].id);
+    }
+
+    function selectVillage(id) {
+      const v = appData.villages.find(x => x.id === id);
+      if (!v) return;
+      document.getElementById("mapDetailName").textContent = v.name;
+      document.getElementById("mapDetailDesc").textContent = v.info;
+      document.getElementById("mapDetailMeta").textContent = `Khu vực: ${v.area} • Đã khảo sát trong dự án Ayray 2026`;
+    }
+
+    /* TIN TỨC */
+    function renderHomeNews() {
+      const container = document.getElementById("homeNewsList");
+      if (!container) return;
+      container.innerHTML = appData.news.slice(0, 3).map(n => `
+        <div class="pb-3 border-b border-gray-100 last:border-0 last:pb-0">
+          <div class="text-[11px] font-bold text-ayray-red">${n.date}</div>
+          <h4 class="font-bold text-sm text-ayray-charcoal mt-0.5">${n.title}</h4>
+          <p class="text-xs text-gray-600 mt-1">${n.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderNewsFull() {
+      const container = document.getElementById("newsFullList");
+      const featuredImgContainer = document.getElementById("featuredNewsImageContainer");
+      if (featuredImgContainer && appData.featuredNewsImageUrl) {
+        featuredImgContainer.className = "lg:col-span-5 min-h-[220px] overflow-hidden bg-black";
+        featuredImgContainer.innerHTML = `<img src="${appData.featuredNewsImageUrl}" alt="Tin nổi bật Ayray" class="w-full h-full object-cover" />`;
+      }
+      if (!container) return;
+
+      const getIllustrationSvg = (type) => {
+        if (type === "award") {
+          return `<div class="h-36 bg-gradient-to-br from-ayray-red to-ayray-charcoal flex items-center justify-center p-4">
+            <svg class="w-24 h-24" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="42" r="24" fill="#E09F3E" fill-opacity="0.2" stroke="#E09F3E" stroke-width="2.5"/>
+              <path d="M38 40 H62 M50 28 V54" stroke="#E09F3E" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M35 66 L42 86 L50 80 L58 86 L65 66" fill="#D4A373" fill-opacity="0.85"/>
+              <text x="50" y="47" text-anchor="middle" fill="#FDF8F2" font-size="14" font-weight="800">III</text>
+            </svg>
+          </div>`;
+        }
+        if (type === "chart") {
+          return `<div class="h-36 bg-gradient-to-br from-ayray-teal to-ayray-charcoal flex items-center justify-center p-4">
+            <svg class="w-32 h-24" viewBox="0 0 140 90" fill="none">
+              <line x1="16" y1="76" x2="128" y2="76" stroke="#FDF8F2" stroke-width="2" opacity="0.6"/>
+              <rect x="28" y="54" width="16" height="22" rx="3" fill="#9CA3AF"/>
+              <rect x="52" y="28" width="16" height="48" rx="3" fill="#E09F3E"/>
+              <rect x="82" y="46" width="16" height="30" rx="3" fill="#9CA3AF"/>
+              <rect x="106" y="14" width="16" height="62" rx="3" fill="#E09F3E"/>
+              <path d="M32 50 L60 22 L90 40 L114 10" stroke="#FDF8F2" stroke-width="2" stroke-dasharray="4 3"/>
+            </svg>
+          </div>`;
+        }
+        if (type === "archive") {
+          return `<div class="h-36 bg-gradient-to-br from-ayray-indigo to-ayray-charcoal flex items-center justify-center p-4">
+            <svg class="w-28 h-24" viewBox="0 0 120 96" fill="none">
+              <rect x="20" y="14" width="52" height="68" rx="6" fill="#FDF8F2" stroke="#E09F3E" stroke-width="2"/>
+              <rect x="30" y="28" width="32" height="5" rx="2" fill="#8B1E1E"/>
+              <rect x="30" y="40" width="26" height="4" rx="2" fill="#1D3557" opacity="0.6"/>
+              <rect x="30" y="50" width="30" height="4" rx="2" fill="#1D3557" opacity="0.6"/>
+              <rect x="64" y="34" width="38" height="38" rx="6" fill="#1A1614" stroke="#E09F3E" stroke-width="2"/>
+              <rect x="72" y="42" width="8" height="8" fill="#E09F3E"/>
+              <rect x="86" y="42" width="8" height="8" fill="#E09F3E"/>
+              <rect x="72" y="56" width="8" height="8" fill="#E09F3E"/>
+              <rect x="86" y="56" width="8" height="8" fill="#8B1E1E"/>
+            </svg>
+          </div>`;
+        }
+        if (type === "stage") {
+          return `<div class="h-36 bg-gradient-to-br from-[#5C2018] to-ayray-charcoal flex items-center justify-center p-4">
+            <svg class="w-32 h-24" viewBox="0 0 140 96" fill="none">
+              <path d="M16 64 L70 22 L124 64" stroke="#E09F3E" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M32 64 V82 H108 V64" stroke="#D4A373" stroke-width="2.5"/>
+              <circle cx="52" cy="52" r="5" fill="#E09F3E"/>
+              <circle cx="70" cy="48" r="5" fill="#FDF8F2"/>
+              <circle cx="88" cy="52" r="5" fill="#E09F3E"/>
+              <line x1="16" y1="82" x2="124" y2="82" stroke="#8B1E1E" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>`;
+        }
+        if (type === "community") {
+          return `<div class="h-36 bg-gradient-to-br from-[#2C3E50] to-ayray-charcoal flex items-center justify-center p-4">
+            <svg class="w-32 h-24" viewBox="0 0 140 96" fill="none">
+              <circle cx="44" cy="36" r="11" fill="#D4A373"/>
+              <circle cx="96" cy="36" r="11" fill="#D4A373"/>
+              <circle cx="70" cy="30" r="13" fill="#E09F3E"/>
+              <path d="M26 76 C26 58, 62 58, 62 76" fill="#D4A373" opacity="0.75"/>
+              <path d="M78 76 C78 58, 114 58, 114 76" fill="#D4A373" opacity="0.75"/>
+              <path d="M48 80 C48 54, 92 54, 92 80" fill="#8B1E1E" stroke="#E09F3E" stroke-width="2"/>
+            </svg>
+          </div>`;
+        }
+        return `<div class="h-36 bg-gradient-to-br from-ayray-charcoal to-[#3B2618] flex items-center justify-center p-4">
+          <svg class="w-28 h-24" viewBox="0 0 120 96" fill="none">
+            <circle cx="60" cy="48" r="28" stroke="#E09F3E" stroke-width="6" stroke-dasharray="120 60"/>
+            <circle cx="60" cy="48" r="16" stroke="#8B1E1E" stroke-width="5"/>
+            <text x="60" y="52" text-anchor="middle" fill="#FDF8F2" font-size="11" font-weight="700">Đắk Lắk</text>
+          </svg>
+        </div>`;
+      };
+
+      container.innerHTML = appData.news.map(n => `
+        <article class="bg-white rounded-2xl overflow-hidden shadow-sm border border-ayray-gold/30 hover:shadow-md transition flex flex-col">
+          ${n.imageUrl ? `<img src="${n.imageUrl}" alt="${n.title}" class="w-full h-36 object-cover bg-ayray-sand" />` : getIllustrationSvg(n.illustration)}
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="px-2 py-0.5 rounded-full bg-ayray-sand text-ayray-red font-bold">${n.category || "Tin tức"}</span>
+                <span class="text-gray-500 font-semibold">${n.date}</span>
+              </div>
+              <h3 class="font-serif text-lg font-bold text-ayray-charcoal mt-2 leading-snug">${n.title}</h3>
+              <p class="text-xs text-gray-600 mt-2 leading-relaxed">${n.desc}</p>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    /* SỐ LIỆU RIÊNG AYRAY (MẶC ĐỊNH "ĐANG CẬP NHẬT") */
+    function renderAyrayPendingStats() {
+      const container = document.getElementById("ayrayPendingStats");
+      if (!container) return;
+      const st = appData.ayrayStats;
+      const items = [
+        ["Số người hát Ayray", st.singers],
+        ["Số bài đã sưu tầm", st.songs],
+        ["Số bản ghi âm", st.recordings],
+        ["Số lớp và học viên", st.classes]
+      ];
+      container.innerHTML = items.map(([label, val]) => `
+        <div class="bg-ayray-charcoal text-white rounded-2xl p-5 border border-ayray-amber/30">
+          <div class="text-xs text-ayray-gold">${label}</div>
+          <div class="text-xl font-bold text-ayray-amber mt-2">${val}</div>
+          <div class="text-[10px] text-white/50 mt-1">Chưa tự ý gán số khi chưa có kiểm kê</div>
+        </div>
+      `).join("");
+    }
+
+    /* BIỂU ĐỒ CHART.JS */
+    function initCharts() {
+      const ctx1 = document.getElementById("chartProvince");
+      if (ctx1) {
+        new Chart(ctx1, {
+          type: "bar",
+          data: {
+            labels: ["Tổng nghệ nhân", "Nghệ nhân trẻ", "Người biết hát dân ca*", "Nghệ nhân ưu tú"],
+            datasets: [{
+              label: "Số lượng (toàn tỉnh)",
+              data: [3749, 1015, 3000, 55],
+              backgroundColor: ["#8B1E1E", "#E09F3E", "#264653", "#1D3557"],
+              borderRadius: 8
+            }]
+          },
+          options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+      }
+
+      const ctx2 = document.getElementById("chartClubSkills");
+      if (ctx2) {
+        new Chart(ctx2, {
+          type: "bar",
+          data: {
+            labels: ["Nhận diện", "Hát giai điệu", "Phát âm Ê Đê", "Đối đáp cặp", "Ứng xử số", "TB chung"],
+            datasets: [
+              { label: "Tuần 1", data: [2, 2, 1, 3, 3, 2.2], backgroundColor: "#9CA3AF", borderRadius: 6 },
+              { label: "Tuần 16", data: [6, 7, 5, 8, 7, 6.6], backgroundColor: "#8B1E1E", borderRadius: 6 }
+            ]
+          },
+          options: { responsive: true, scales: { y: { max: 10, beginAtZero: true } } }
+        });
+      }
+    }
+
+    /* WEB AUDIO API: TRÌNH PHÁT NHẠC NGŨ CUNG LIÊN TỤC */
+    function ensureAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playTrackById(id) {
+      const s = appData.songs.find(x => x.id === id);
+      if (!s) return;
+      // Dừng âm thanh cũ trước khi chuyển bài
+      clearInterval(melodyTimer);
+      htmlAudio.pause();
+      htmlAudio.currentTime = 0;
+
+      currentTrackId = s.id;
+      const titleEl = document.getElementById("playerTrackTitle");
+      const artistEl = document.getElementById("playerTrackArtist");
+      if (titleEl) titleEl.textContent = s.title;
+      if (artistEl) {
+        artistEl.textContent = s.audioUrl
+          ? `${s.artist} • Bản thu âm thanh`
+          : `${s.artist} • Mô phỏng ngũ cung Web Audio`;
+      }
+      isPlaying = false;
+      toggleAudioPlayback();
+    }
+
+    function toggleAudioPlayback() {
+      const btn = document.getElementById("playerToggleBtn");
+      const status = document.getElementById("playerStatus");
+      const track = appData.songs.find(x => x.id === currentTrackId);
+
+      // TRƯỜNG HỢP 1: Bài hát có file âm thanh thật (audioUrl)
+      if (track && track.audioUrl) {
+        if (isPlaying) {
+          isPlaying = false;
+          htmlAudio.pause();
+          if (btn) btn.textContent = "▶";
+          if (status) status.textContent = "Tạm dừng";
+        } else {
+          if (htmlAudio.src !== track.audioUrl) {
+            htmlAudio.src = track.audioUrl;
+          }
+          htmlAudio.play().then(() => {
+            isPlaying = true;
+            if (btn) btn.textContent = "❚❚";
+            if (status) status.textContent = "Đang phát";
+          }).catch(() => {
+            if (status) status.textContent = "Lỗi tải file";
+          });
+        }
+        return;
+      }
+
+      // TRƯỜNG HỢP 2: Chưa có file MP3 -> dùng âm thanh mô phỏng ngũ cung
+      ensureAudioCtx();
+      if (isPlaying) {
+        isPlaying = false;
+        clearInterval(melodyTimer);
+        if (btn) btn.textContent = "▶";
+        if (status) status.textContent = "Tạm dừng";
+      } else {
+        isPlaying = true;
+        if (btn) btn.textContent = "❚❚";
+        if (status) status.textContent = "Đang phát";
+        // Thang âm ngũ cung Tây Nguyên (D-F-G-A-C)
+        const scale = [293.66, 349.23, 392.00, 440.00, 523.25, 440.00, 392.00, 349.23];
+        let step = 0;
+        const playNote = () => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = scale[step % scale.length];
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.55);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.58);
+          step++;
+          progressValue = (progressValue + 4) % 100;
+          const bar = document.getElementById("playerProgressBar");
+          if (bar) bar.style.width = progressValue + "%";
+        };
+        playNote();
+        melodyTimer = setInterval(playNote, 600);
+      }
+    }
+
+    /* ÂM THANH MẪU NHẠC CỤ */
+    function playInstrumentSample(type) {
+      ensureAudioCtx();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      if (type === "dingnam") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(293.66, now + 0.35);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+      } else if (type === "chingkram") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, now);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      } else {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(196, now);
+        osc.frequency.exponentialRampToValueAtTime(130, now + 0.25);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      }
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.05);
+    }
+
+    /* MÃ QR ĐƠN GIẢN TRÊN CANVAS */
+    function openQrModal(title, text) {
+      document.getElementById("qrModalTitle").textContent = "Mã QR: " + title;
+      document.getElementById("qrModalUrl").textContent = text;
+      const canvas = document.getElementById("qrCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 200, 200);
+      ctx.fillStyle = "#1A1614";
+
+      // Vẽ 3 ô định vị QR + ma trận mô phỏng theo hash chuỗi
+      const drawFinder = (x, y) => {
+        ctx.fillRect(x, y, 42, 42);
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(x + 6, y + 6, 30, 30);
+        ctx.fillStyle = "#8B1E1E";
+        ctx.fillRect(x + 12, y + 12, 18, 18);
+        ctx.fillStyle = "#1A1614";
+      };
+      drawFinder(14, 14);
+      drawFinder(144, 14);
+      drawFinder(14, 144);
+
+      let hash = 0;
+      for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) | 0;
+      for (let r = 2; r < 22; r++) {
+        for (let c = 2; c < 22; c++) {
+          if ((r < 7 && c < 7) || (r < 7 && c > 15) || (r > 15 && c < 7)) continue;
+          if (((hash + r * 17 + c * 31) & 1) === 0) {
+            ctx.fillRect(c * 8 + 4, r * 8 + 4, 6, 6);
+          }
+        }
+      }
+      document.getElementById("qrModal").classList.remove("hidden");
+    }
+
+    function openQrForCurrentTrack() {
+      const s = appData.songs.find(x => x.id === currentTrackId);
+      if (s) openQrModal(s.title, window.location.href + "#" + s.id);
+    }
+
+    function closeQrModal() {
+      document.getElementById("qrModal").classList.add("hidden");
+    }
+
+    function checkQuizAnswer(answer) {
+      const fb = document.getElementById("quizFeedback");
+      if (!fb) return;
+      if (answer === "Dân ca") {
+        fb.textContent = "✓ Chính xác! Či ri rea là dân ca Ayray gốc của người Ê Đê.";
+        fb.className = "text-[11px] font-semibold mt-1.5 text-emerald-700";
+      } else {
+        fb.textContent = "✕ Chưa đúng. Či ri rea là dân ca Ayray gốc, không phải ca khúc tân nhạc.";
+        fb.className = "text-[11px] font-semibold mt-1.5 text-rose-600";
+      }
+    }
+
+    /* GẮN FILE ÂM THANH TỪ MÁY CHO TRANG CHỦ (Či ri rea) */
+    function attachHomeAudio(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const track = appData.songs.find(x => x.id === "ci-ri-rea");
+      if (!track) return;
+      track.audioUrl = URL.createObjectURL(file);
+      const msg = document.getElementById("homeAudioMsg");
+      if (msg) {
+        msg.textContent = "✓ Đã nạp: " + file.name + " (đang phát...)";
+        msg.classList.remove("hidden");
+      }
+      playTrackById("ci-ri-rea");
+    }
+
+    /* GẮN FILE ÂM THANH TỪ MÁY CHO BƯỚC 1: NGHE & CẢM NHẬN (Či ri rea) */
+    function attachStep1Audio(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const track = appData.songs.find(x => x.id === "ci-ri-rea");
+      if (!track) return;
+      track.audioUrl = URL.createObjectURL(file);
+      const msg = document.getElementById("step1AudioMsg");
+      if (msg) {
+        msg.textContent = "✓ Đã nạp: " + file.name + " (bấm ▶ để nghe)";
+        msg.classList.remove("hidden");
+      }
+      playTrackById("ci-ri-rea");
+    }
+
+    function handleClassRegister(e) {
+      e.preventDefault();
+      const code = document.getElementById("regCode").value.trim();
+      document.getElementById("regMsg").textContent = `✓ Đã ghi nhận đăng ký ẩn danh cho mã ${code} (lưu tạm).`;
+      e.target.reset();
+    }
+
+    function handleContributeSubmit(e) {
+      e.preventDefault();
+      document.getElementById("contributeMsg").textContent = "✓ Đã tiếp nhận tư liệu đóng góp mẫu. Chờ nghệ nhân kiểm duyệt!";
+      e.target.reset();
+    }
+
+    /* QUẢN TRỊ (ADMIN) */
+    function handleAdminAddSong(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+      const urlInput = document.getElementById("adminSongAudioUrl").value.trim();
+      const fileInput = document.getElementById("adminSongAudioFile");
+      let finalAudioUrl = urlInput;
+
+      // Nếu người dùng chọn file từ máy tính thì tạo URL tạm để phát ngay
+      if (!finalAudioUrl && fileInput && fileInput.files && fileInput.files[0]) {
+        finalAudioUrl = URL.createObjectURL(fileInput.files[0]);
+      }
+
+      const imgUrlInput = document.getElementById("adminSongImageUrl").value.trim();
+      const imgFileInput = document.getElementById("adminSongImageFile");
+      let finalImageUrl = imgUrlInput;
+      if (!finalImageUrl && imgFileInput && imgFileInput.files && imgFileInput.files[0]) {
+        finalImageUrl = URL.createObjectURL(imgFileInput.files[0]);
+      }
+
+      const newSong = {
+        id: "song-" + Date.now(),
+        title: document.getElementById("adminSongTitle").value.trim(),
+        theme: document.getElementById("adminSongTheme").value,
+        artist: document.getElementById("adminSongArtist").value.trim(),
+        collector: document.getElementById("adminSongCollector").value.trim() || "CLB Ayray",
+        location: document.getElementById("adminSongLocation").value.trim(),
+        year: String(new Date().getFullYear()),
+        audioUrl: finalAudioUrl || "",
+        imageUrl: finalImageUrl || "",
+        consentStatus: "Chờ văn bản gốc xác nhận",
+        verifiedStatus: "Chờ nghệ nhân xác nhận",
+        license: "Giáo dục phi thương mại",
+        lyrics: [
+          { ede: "(Chưa cập nhật lời tiếng Ê Đê)", vi: "(Chưa cập nhật bản dịch tiếng Việt)" }
+        ]
+      };
+
+      appData.songs.unshift(newSong);
+      saveAppData();
+      populateFilters();
+      renderLibrary();
+      renderAdminSongList();
+      e.target.reset();
+      navigate("library");
+    }
+
+    function handleAdminAttachMedia(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+      const songId = document.getElementById("adminMediaSongSelect").value;
+      const song = appData.songs.find(x => x.id === songId);
+      if (!song) return;
+
+      const imgUrlInput = document.getElementById("adminMediaImageUrl").value.trim();
+      const imgFileInput = document.getElementById("adminMediaImageFile");
+      if (imgUrlInput) {
+        song.imageUrl = imgUrlInput;
+      } else if (imgFileInput && imgFileInput.files && imgFileInput.files[0]) {
+        song.imageUrl = URL.createObjectURL(imgFileInput.files[0]);
+      }
+
+      const audioUrlInput = document.getElementById("adminMediaAudioUrl").value.trim();
+      const audioFileInput = document.getElementById("adminMediaAudioFile");
+      if (audioUrlInput) {
+        song.audioUrl = audioUrlInput;
+      } else if (audioFileInput && audioFileInput.files && audioFileInput.files[0]) {
+        song.audioUrl = URL.createObjectURL(audioFileInput.files[0]);
+      }
+
+      saveAppData();
+      renderLibrary();
+      renderAdminSongList();
+      const msg = document.getElementById("adminMediaMsg");
+      if (msg) {
+        msg.textContent = "✓ Đã cập nhật hình ảnh / âm thanh cho bài: " + song.title;
+        msg.classList.remove("hidden");
+      }
+      e.target.reset();
+    }
+
+    function renderAdminNewsImagesGrid() {
+      const grid = document.getElementById("adminNewsImagesGrid");
+      if (!grid) return;
+
+      const items = [
+        { key: "featured", label: "★ Tin nổi bật: Giải Ba Giai điệu tuổi hồng 2026", url: appData.featuredNewsImageUrl || "" },
+        ...appData.news.map((n, idx) => ({
+          key: String(idx),
+          label: `[${n.category || "Tin tức"}] ${n.title}`,
+          url: n.imageUrl || ""
+        }))
+      ];
+
+      grid.innerHTML = items.map(item => `
+        <div class="p-3 rounded-xl bg-ayray-sand/40 border border-ayray-gold/30 space-y-2">
+          <div class="text-xs font-bold text-ayray-charcoal line-clamp-2">${item.label}</div>
+          ${item.url ? `<img src="${item.url}" alt="${item.label}" class="w-full h-20 object-cover rounded-lg border border-ayray-gold/30" />` : `<div class="text-[11px] text-gray-400 italic">Đang dùng ảnh SVG mặc định</div>`}
+          <input data-news-key="${item.key}" type="text" placeholder="Dán link ảnh..." class="admin-news-url w-full border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+          <input data-news-key="${item.key}" type="file" accept="image/*" class="admin-news-file w-full text-[11px] text-gray-600" />
+          ${item.url ? `<button type="button" onclick="clearNewsImage('${item.key}')" class="text-[11px] font-semibold text-rose-600 hover:underline">Xóa ảnh mục này</button>` : ''}
+        </div>
+      `).join("");
+    }
+
+    function handleAdminAttachNewsImage(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+
+      let updatedCount = 0;
+      const urlInputs = document.querySelectorAll(".admin-news-url");
+      urlInputs.forEach(input => {
+        const key = input.getAttribute("data-news-key");
+        const val = input.value.trim();
+        const fileInput = document.querySelector(`.admin-news-file[data-news-key="${key}"]`);
+        let finalUrl = val;
+        if (!finalUrl && fileInput && fileInput.files && fileInput.files[0]) {
+          finalUrl = URL.createObjectURL(fileInput.files[0]);
+        }
+        if (!finalUrl) return;
+
+        if (key === "featured") {
+          appData.featuredNewsImageUrl = finalUrl;
+        } else {
+          const idx = parseInt(key, 10);
+          if (appData.news[idx]) appData.news[idx].imageUrl = finalUrl;
+        }
+        updatedCount++;
+      });
+
+      if (updatedCount === 0) return;
+
+      saveAppData();
+      renderNewsFull();
+      renderAdminNewsImagesGrid();
+      const msg = document.getElementById("adminNewsImageMsg");
+      if (msg) {
+        msg.textContent = `✓ Đã cập nhật hình ảnh cho ${updatedCount} mục Thành tích / Tin tức!`;
+        msg.classList.remove("hidden");
+      }
+      e.target.reset();
+    }
+
+    function clearNewsImage(key) {
+      if (!isAdminUnlocked) return;
+      if (key === "featured") {
+        appData.featuredNewsImageUrl = "";
+      } else {
+        const idx = parseInt(key, 10);
+        if (appData.news[idx]) appData.news[idx].imageUrl = "";
+      }
+      saveAppData();
+      renderNewsFull();
+      renderAdminNewsImagesGrid();
+      const msg = document.getElementById("adminNewsImageMsg");
+      if (msg) {
+        msg.textContent = "✓ Đã xóa hình ảnh mục vừa chọn.";
+        msg.classList.remove("hidden");
+      }
+    }
+
+    function renderAboutImages() {
+      const imgs = appData.aboutImages || SAMPLE_DATA.aboutImages;
+      const map = [
+        ["aboutImgGoal", imgs.goal, "Mục tiêu dự án"],
+        ["aboutImgUnit", imgs.unit, "Đơn vị thực hiện"],
+        ["aboutImgAchievement", imgs.achievement, "Thành tích nổi bật"]
+      ];
+      map.forEach(([id, url, alt]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = url
+          ? `<img src="${url}" alt="${alt}" class="w-full h-36 object-cover rounded-xl border border-ayray-gold/30" />`
+          : "";
+      });
+    }
+
+    function handleAdminAttachAboutImage(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+      if (!appData.aboutImages) appData.aboutImages = { goal: "", unit: "", achievement: "" };
+
+      const fields = [
+        { key: "goal", urlId: "adminAboutGoalUrl", fileId: "adminAboutGoalFile" },
+        { key: "unit", urlId: "adminAboutUnitUrl", fileId: "adminAboutUnitFile" },
+        { key: "achievement", urlId: "adminAboutAchievementUrl", fileId: "adminAboutAchievementFile" }
+      ];
+
+      let updatedCount = 0;
+      fields.forEach(({ key, urlId, fileId }) => {
+        const urlEl = document.getElementById(urlId);
+        const fileEl = document.getElementById(fileId);
+        const imgUrl = urlEl ? urlEl.value.trim() : "";
+        if (imgUrl) {
+          appData.aboutImages[key] = imgUrl;
+          updatedCount++;
+        } else if (fileEl && fileEl.files && fileEl.files[0]) {
+          appData.aboutImages[key] = URL.createObjectURL(fileEl.files[0]);
+          updatedCount++;
+        }
+      });
+
+      if (updatedCount === 0) return;
+
+      saveAppData();
+      renderAboutImages();
+
+      const msg = document.getElementById("adminAboutImageMsg");
+      if (msg) {
+        msg.textContent = `✓ Đã cập nhật hình ảnh cho ${updatedCount} mục ở trang Giới thiệu!`;
+        msg.classList.remove("hidden");
+      }
+      e.target.reset();
+    }
+
+    function clearAboutImage(key) {
+      if (!isAdminUnlocked) return;
+      if (appData.aboutImages && appData.aboutImages[key]) {
+        appData.aboutImages[key] = "";
+        saveAppData();
+        renderAboutImages();
+        const msg = document.getElementById("adminAboutImageMsg");
+        if (msg) {
+          msg.textContent = "✓ Đã xóa hình ảnh mục vừa chọn.";
+          msg.classList.remove("hidden");
+        }
+      }
+    }
+
+    function renderAllSectionImages() {
+      const imgs = appData.sectionImages || {};
+      const sectionIds = ["what", "artisans", "map", "classroom", "research", "stats", "contact"];
+      sectionIds.forEach(key => {
+        const el = document.getElementById("sectionImg-" + key);
+        if (!el) return;
+        const url = imgs[key];
+        el.innerHTML = url
+          ? `<img src="${url}" alt="Ảnh minh họa ${key}" class="w-full max-h-64 object-cover rounded-2xl border border-ayray-gold/30 shadow-sm" />`
+          : "";
+      });
+
+      const instruments = [
+        { key: "inst-dingnam", id: "instImg-dingnam", alt: "Đing năm" },
+        { key: "inst-chingkram", id: "instImg-chingkram", alt: "Ching kram" },
+        { key: "inst-dingtut", id: "instImg-dingtut", alt: "Đing tút" }
+      ];
+      instruments.forEach(({ key, id, alt }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (imgs[key]) {
+          el.innerHTML = `<img src="${imgs[key]}" alt="${alt}" class="w-full h-full object-cover rounded-xl" />`;
+        }
+      });
+    }
+
+    const ALL_SECTION_ITEMS = [
+      { key: "what", label: "Ayray là gì (Ảnh minh họa chung)" },
+      { key: "inst-dingnam", label: "Nhạc cụ: Đing năm (Khèn bầu)" },
+      { key: "inst-chingkram", label: "Nhạc cụ: Ching kram (Chiêng tre)" },
+      { key: "inst-dingtut", label: "Nhạc cụ: Đing tút (Ống vỗ)" },
+      { key: "artisans", label: "Nghệ nhân (Ảnh bìa trang Nghệ nhân)" },
+      { key: "map", label: "Bản đồ số (Ảnh minh họa buôn làng)" },
+      { key: "classroom", label: "Lớp học 45 phút (Ảnh hoạt động CLB)" },
+      { key: "research", label: "Nghiên cứu & Tư liệu (Ảnh minh họa)" },
+      { key: "stats", label: "Số liệu minh bạch (Ảnh minh họa)" },
+      { key: "contact", label: "Liên hệ (Ảnh minh họa đơn vị)" }
+    ];
+
+    function renderAdminAllSectionsGrid() {
+      const grid = document.getElementById("adminAllSectionsGrid");
+      if (!grid) return;
+      const imgs = appData.sectionImages || {};
+
+      grid.innerHTML = ALL_SECTION_ITEMS.map(item => {
+        const url = imgs[item.key] || "";
+        return `
+          <div class="p-3 rounded-xl bg-ayray-sand/40 border border-ayray-gold/30 space-y-2">
+            <div class="text-xs font-bold text-ayray-red">${item.label}</div>
+            ${url ? `<img src="${url}" alt="${item.label}" class="w-full h-20 object-cover rounded-lg border border-ayray-gold/30" />` : `<div class="text-[11px] text-gray-400 italic">Chưa có ảnh</div>`}
+            <input data-section-key="${item.key}" type="text" placeholder="Dán link ảnh..." class="admin-section-url w-full border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+            <input data-section-key="${item.key}" type="file" accept="image/*" class="admin-section-file w-full text-[11px] text-gray-600" />
+            ${url ? `<button type="button" onclick="clearSelectedSectionImage('${item.key}')" class="text-[11px] font-semibold text-rose-600 hover:underline">Xóa ảnh mục này</button>` : ''}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function handleAdminAttachAllSectionImage(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+      if (!appData.sectionImages) appData.sectionImages = {};
+
+      let updatedCount = 0;
+      const urlInputs = document.querySelectorAll(".admin-section-url");
+      urlInputs.forEach(input => {
+        const key = input.getAttribute("data-section-key");
+        const val = input.value.trim();
+        const fileInput = document.querySelector(`.admin-section-file[data-section-key="${key}"]`);
+        let finalUrl = val;
+        if (!finalUrl && fileInput && fileInput.files && fileInput.files[0]) {
+          finalUrl = URL.createObjectURL(fileInput.files[0]);
+        }
+        if (!finalUrl) return;
+        appData.sectionImages[key] = finalUrl;
+        updatedCount++;
+      });
+
+      if (updatedCount === 0) return;
+
+      saveAppData();
+      renderAllSectionImages();
+      renderAdminAllSectionsGrid();
+      const msg = document.getElementById("adminAllSectionMsg");
+      if (msg) {
+        msg.textContent = `✓ Đã cập nhật hình ảnh cho ${updatedCount} mục!`;
+        msg.classList.remove("hidden");
+      }
+      e.target.reset();
+    }
+
+    function clearSelectedSectionImage(key) {
+      if (!isAdminUnlocked) return;
+      if (appData.sectionImages && appData.sectionImages[key]) {
+        delete appData.sectionImages[key];
+        saveAppData();
+        renderAllSectionImages();
+        renderAdminAllSectionsGrid();
+        const msg = document.getElementById("adminAllSectionMsg");
+        if (msg) {
+          msg.textContent = "✓ Đã xóa hình ảnh của mục vừa chọn.";
+          msg.classList.remove("hidden");
+        }
+      }
+    }
+
+    function renderContactInfo() {
+      const container = document.getElementById("contactInfoDisplay");
+      if (!container) return;
+      const c = appData.contactInfo || SAMPLE_DATA.contactInfo;
+      container.innerHTML = `
+        <div><strong class="text-ayray-red">Đơn vị:</strong> ${c.org}</div>
+        <div><strong class="text-ayray-red">Địa chỉ:</strong> ${c.address}</div>
+        <div><strong class="text-ayray-red">Điện thoại:</strong> ${c.phone}</div>
+        <div><strong class="text-ayray-red">Email:</strong> ${c.email}</div>
+      `;
+    }
+
+    function handleAdminUpdateContact(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+      if (!appData.contactInfo) appData.contactInfo = { ...SAMPLE_DATA.contactInfo };
+      const org = document.getElementById("adminContactOrg").value.trim();
+      const phone = document.getElementById("adminContactPhone").value.trim();
+      const email = document.getElementById("adminContactEmail").value.trim();
+      const address = document.getElementById("adminContactAddress").value.trim();
+      if (org) appData.contactInfo.org = org;
+      if (phone) appData.contactInfo.phone = phone;
+      if (email) appData.contactInfo.email = email;
+      if (address) appData.contactInfo.address = address;
+      saveAppData();
+      renderContactInfo();
+      const msg = document.getElementById("adminContactMsg");
+      if (msg) {
+        msg.textContent = "✓ Đã lưu và cập nhật lên trang Liên hệ.";
+        msg.classList.remove("hidden");
+      }
+      e.target.reset();
+    }
+
+    function handleAdminAddArtisan(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+      const newArtisan = {
+        id: "artisan-" + Date.now(),
+        name: document.getElementById("adminArtisanName").value.trim(),
+        role: document.getElementById("adminArtisanRole").value.trim(),
+        village: document.getElementById("adminArtisanVillage").value.trim(),
+        bio: document.getElementById("adminArtisanBio").value.trim() || "Đang cập nhật tiểu sử.",
+        recordings: []
+      };
+      appData.artisans.unshift(newArtisan);
+      saveAppData();
+      renderArtisans();
+      e.target.reset();
+      navigate("artisans");
+    }
+
+    function handleAdminUpdateStats(e) {
+      e.preventDefault();
+      if (!isAdminUnlocked) return;
+      const singers = document.getElementById("statSingers").value.trim();
+      const songs = document.getElementById("statSongs").value.trim();
+      const recordings = document.getElementById("statRecordings").value.trim();
+      const classes = document.getElementById("statClasses").value.trim();
+      if (singers) appData.ayrayStats.singers = singers;
+      if (songs) appData.ayrayStats.songs = songs;
+      if (recordings) appData.ayrayStats.recordings = recordings;
+      if (classes) appData.ayrayStats.classes = classes;
+      saveAppData();
+      renderAyrayPendingStats();
+      e.target.reset();
+      navigate("stats");
+    }
+
+    function exportDataCSV() {
+      const headers = ["ID", "Tên bài hát", "Chủ đề", "Nghệ nhân/Tác giả", "Địa phương", "Năm", "Người sưu tầm", "Đồng ý VB", "Xác thực"];
+      const escapeCsv = (val) => '"' + String(val || "").replace(/"/g, '""') + '"';
+      const rows = appData.songs.map(s => [
+        s.id, s.title, s.theme, s.artist, s.location, s.year, s.collector, s.consentStatus, s.verifiedStatus
+      ].map(escapeCsv).join(","));
+      const csvContent = [headers.map(escapeCsv).join(","), ...rows].join("\n");
+      const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+      const blob = new Blob([bom, csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ayray-thu-vien.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "ayray-du-lieu.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetSampleData() {
+      if (!isAdminUnlocked) return;
+      localStorage.removeItem(STORAGE_KEY);
+      appData = JSON.parse(JSON.stringify(SAMPLE_DATA));
+      populateFilters();
+      renderHomeNews();
+      renderNewsFull();
+      renderAboutImages();
+      renderAllSectionImages();
+      renderContactInfo();
+      renderLibrary();
+      renderAdminSongList();
+      renderArtisans();
+      renderAyrayPendingStats();
+    }
+  </script>
+</body>
+</html>
